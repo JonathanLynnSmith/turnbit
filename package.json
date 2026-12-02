@@ -45,7 +45,8 @@
       "assets/branding/**/*"
     ],
     "asarUnpack": [
-      "src/media-session-helper.ps1"
+      "src/media-session-helper.ps1",
+      "ulanzi-plugin/**/*"
     ],
     "icon": "assets/branding/turnbit.ico",
     "mac": {

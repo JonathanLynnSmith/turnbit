@@ -62,7 +62,8 @@ Next, [connect Spotify](#connect-spotify) and, if you have one, [set up the D100
 
 ## Set up the Ulanzi D100H
 
-Install the turnbit plugin into Ulanzi Studio, then restart Studio's background process so it loads:
+In turnbit, choose **Settings > Connections > Install Dial Plugin**, then restart Ulanzi Studio so it loads
+the plugin. From a copy of this repository you can instead run:
 
 ```bash
 npm run plugin:build
@@ -87,8 +88,8 @@ or **Seek Back/Forward 10s**. If Ulanzi Studio uses a custom data folder, instal
 so a plugin installed elsewhere is refused for now.
 
 Installing writes a private token beside the plugin, and turnbit only accepts commands that carry it.
-If turnbit says **the dial plugin needs reinstalling**, the plugin was installed before this existed:
-run the two commands above again.
+If turnbit says **the dial plugin needs updating**, the plugin was installed before this existed:
+choose **Install Dial Plugin** again and restart Studio.
 
 ## Using turnbit
 

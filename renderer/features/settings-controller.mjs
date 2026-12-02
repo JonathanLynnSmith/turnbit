@@ -73,6 +73,8 @@ export function createSettingsController({
     connections:
       'Whether Spotify, a playback device, and the dial are connected.',
     'run-setup': 'Go through the Spotify setup steps again.',
+    'install-dial-plugin':
+      'Installs or updates the turnbit plugin in Ulanzi Studio for the D100H.',
     'reset-page': 'Put settings back the way they came.',
     'now-playing-opens':
       'Automatically: opens when you press Play, pick a song, or stop browsing. Only When Asked: stays where you are.',
@@ -529,6 +531,7 @@ export function createSettingsController({
           help: dialHelp,
           showDetail: true,
         },
+        { label: 'Install Dial Plugin', action: 'install-dial-plugin' },
         { label: 'Run Setup Again', action: 'connect', key: 'run-setup' },
       ],
     });
@@ -907,6 +910,16 @@ export function createSettingsController({
         break;
       // The dial row only reports; its description says what to do.
       case 'dial-status':
+        break;
+      case 'install-dial-plugin':
+        try {
+          await api.installDialPlugin();
+          message(
+            'Dial plugin installed. Restart Ulanzi Studio, then assign the turnbit actions to your D100H.',
+          );
+        } catch (error) {
+          message(error.message);
+        }
         break;
       case 'pin':
         await togglePin();

@@ -78,6 +78,7 @@ app.whenReady().then(async () => {
       'Spotify',
       'Playback Device',
       'Dial',
+      'Install Dial Plugin',
       'Run Setup Again',
     ]);
     await choose(`(row) => row.label === 'Run Setup Again'`);

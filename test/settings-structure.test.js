@@ -4,7 +4,12 @@ const { loadPreferences } = require('../renderer/settings/preferences');
 
 // Builds the settings controller with stand-ins for the view, so the menu's
 // structure can be checked without a window.
-async function controller({ windowMode, startAtLogin, hardware } = {}) {
+async function controller({
+  windowMode,
+  startAtLogin,
+  hardware,
+  installDialPlugin,
+} = {}) {
   const { createSettingsController } = await import(
     '../renderer/features/settings-controller.mjs'
   );
@@ -13,6 +18,7 @@ async function controller({ windowMode, startAtLogin, hardware } = {}) {
     windowMode,
   };
   const pages = [];
+  const messages = [];
   const nav = {
     stack: pages,
     get current() {
@@ -28,12 +34,14 @@ async function controller({ windowMode, startAtLogin, hardware } = {}) {
         startAtLogin: async () => startAtLogin,
       }),
       ...(hardware && { hardware: async () => hardware }),
+      ...(installDialPlugin && { installDialPlugin }),
     },
     push: (page) => {
       pages.push(page);
       return page;
     },
     drawNavigation() {},
+    message: (text) => messages.push(text),
     getState: () => ({ demo: true, pinned: false }),
     mouseModeKeys: { off: 'Off', 'ctrl-alt-z': 'Ctrl+Alt+Z' },
     radialColorName: () => 'White',
@@ -46,7 +54,7 @@ async function controller({ windowMode, startAtLogin, hardware } = {}) {
   });
   // Let the Start at Login answer arrive.
   await new Promise((resolve) => setImmediate(resolve));
-  return { settings, pages, preferences };
+  return { settings, pages, preferences, messages };
 }
 const everyRow = (settings) =>
   settings.settingsGroups.flatMap((group) => settings.settingsRows(group.id));
@@ -165,6 +173,7 @@ test('Connections shows Spotify, the device, and the dial, and can rerun setup',
       ['Spotify', 'connect', 'Not connected'],
       ['Playback Device', 'devices', 'None'],
       ['Dial', 'dial-status', 'Not detected'],
+      ['Install Dial Plugin', 'install-dial-plugin', undefined],
       ['Run Setup Again', 'connect', undefined],
     ],
   );
@@ -174,11 +183,29 @@ test('Connections shows Spotify, the device, and the dial, and can rerun setup',
   const refused = dialRow(
     await dial({
       pluginOnline: true,
-      error: 'The dial plugin needs reinstalling.',
+      error: 'The dial plugin needs updating.',
     }),
   );
   assert.deepEqual(
     [refused.detail, refused.help],
-    ['Needs attention', 'The dial plugin needs reinstalling.'],
+    ['Needs attention', 'The dial plugin needs updating.'],
+  );
+});
+
+test('Install Dial Plugin says what to do next, or why it failed', async () => {
+  const install = async (installDialPlugin) => {
+    const { settings, messages } = await controller({
+      windowMode: true,
+      installDialPlugin,
+    });
+    await settings.select({ action: 'install-dial-plugin' });
+    return messages.at(-1);
+  };
+  assert.match(await install(async () => {}), /Restart Ulanzi Studio/);
+  assert.equal(
+    await install(async () => {
+      throw new Error('Install Ulanzi Studio first.');
+    }),
+    'Install Ulanzi Studio first.',
   );
 });

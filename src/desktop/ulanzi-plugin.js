@@ -64,6 +64,59 @@ function readInstalledToken(pluginsDirectory = defaultPluginsDirectory()) {
     : null;
 }
 
+// The plugin's files. A packaged build unpacks them beside app.asar so they can be copied.
+const PLUGIN_SOURCE = path
+  .join(__dirname, '..', '..', 'ulanzi-plugin', PLUGIN_NAME)
+  .replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
+
+// Installs or updates the plugin in pluginsDirectory, keeping an installed
+// plugin's token so a running Studio keeps working until it restarts.
+function installPlugin(pluginsDirectory, source = PLUGIN_SOURCE) {
+  if (!pluginsDirectory)
+    throw new Error('Ulanzi Studio is not available on this system.');
+  pluginsDirectory = path.resolve(pluginsDirectory);
+  if (
+    !fs.existsSync(pluginsDirectory) ||
+    !fs.statSync(pluginsDirectory).isDirectory()
+  )
+    throw new Error(
+      `Ulanzi Studio's plugin folder was not found (${pluginsDirectory}). Install Ulanzi Studio first.`,
+    );
+  const destination = path.join(pluginsDirectory, PLUGIN_NAME);
+  // Stage and back up outside Plugins so Studio cannot load a second copy of the same UUID.
+  const staging = fs.mkdtempSync(
+    path.join(path.dirname(pluginsDirectory), '.turnbit-install-'),
+  );
+  let backup;
+  try {
+    const prepared = path.join(staging, PLUGIN_NAME);
+    fs.cpSync(source, prepared, { recursive: true });
+    const token = readToken(destination) || newToken();
+    fs.writeFileSync(path.join(prepared, TOKEN_FILE), tokenScript(token));
+    if (fs.existsSync(destination)) {
+      const backups = path.join(
+        path.dirname(pluginsDirectory),
+        'turnbit-plugin-backups',
+      );
+      fs.mkdirSync(backups, { recursive: true });
+      backup = path.join(
+        fs.mkdtempSync(path.join(backups, 'install-')),
+        PLUGIN_NAME,
+      );
+      fs.renameSync(destination, backup);
+    }
+    try {
+      fs.renameSync(prepared, destination);
+    } catch (error) {
+      if (backup) fs.renameSync(backup, destination);
+      throw error;
+    }
+    return { destination, backup, token };
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
 const same = (a, b) =>
   !!a && !!b && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -94,4 +147,5 @@ module.exports = {
   readToken,
   readInstalledToken,
   createTokenCheck,
+  installPlugin,
 };

@@ -43,6 +43,7 @@ contextBridge.exposeInMainWorld('turnbit', {
   activity: () => ipcRenderer.send('app:activity'),
   mouseMode: (key) => ipcRenderer.invoke('app:mouse-mode', key),
   hardware: () => ipcRenderer.invoke('app:hardware'),
+  installDialPlugin: () => ipcRenderer.invoke('app:install-dial-plugin'),
   pin: (value) => ipcRenderer.invoke('app:pin', value),
   startAtLogin: (value) => ipcRenderer.invoke('app:start-at-login', value),
   windowMode: (value) => ipcRenderer.invoke('app:window-mode', value),

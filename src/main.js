@@ -20,7 +20,11 @@ const {
 const { createDesktopWindow } = require('./desktop/window');
 const { registerDesktopIpc } = require('./desktop/ipc');
 const { keepExistingProfile } = require('./desktop/profile');
-const { createTokenCheck } = require('./desktop/ulanzi-plugin');
+const {
+  createTokenCheck,
+  installPlugin,
+  defaultPluginsDirectory,
+} = require('./desktop/ulanzi-plugin');
 const { createSettingsStorage } = require('./desktop/settings-storage');
 const { createSessionStorage } = require('./desktop/session-storage');
 const { createBridge } = require('./bridge');
@@ -156,7 +160,7 @@ else {
     displayWake = new DisplayWake(powerSaveBlocker);
     // A plugin installed before tokens existed, or into another folder, is refused.
     const PLUGIN_OUTDATED =
-      'The dial plugin needs reinstalling before turnbit will accept it. Keyboard and mouse still work.';
+      'The dial plugin needs updating. Choose Settings > Connections > Install Dial Plugin. Keyboard and mouse still work.';
     bridge = createBridge(
       (event) => {
         if (bridgeError === PLUGIN_OUTDATED) bridgeError = undefined;
@@ -212,6 +216,10 @@ else {
             : settings.get(),
       },
       hardwareStatus: () => ({ ...bridge?.status(), error: bridgeError }),
+      // Nothing is returned: the token stays in the main process.
+      installDialPlugin: () => {
+        installPlugin(defaultPluginsDirectory());
+      },
       startAtLogin: (value) => {
         if (typeof value === 'boolean') {
           setOpensAtLogin(value);
