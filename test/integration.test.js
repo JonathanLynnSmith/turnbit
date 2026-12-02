@@ -38,11 +38,18 @@ test('PKCE callback verifies state, completes exchange and handles cancellation'
   client.logout();await client.login();result=await fetch(`${REDIRECT_URI}?state=${authorization.searchParams.get('state')}&error=access_denied`);assert.equal(result.status,400);assert.match(auth.error,/cancelled/);assert.equal(client.server,null);
 });
 test('loopback bridge forwards validated commands and rejects malformed or website requests',async t=>{
-  const events=[];const server=createBridge(event=>events.push(event),0);t.after(()=>server.close());await once(server,'listening');
+  const TOKEN='a'.repeat(64);let rejected=0;
+  const events=[];const server=createBridge(event=>events.push(event),0,{authorize:token=>token===TOKEN,onRejected:()=>rejected++});t.after(()=>server.close());await once(server,'listening');
   const url=`http://127.0.0.1:${server.address().port}`;
-  const post=(event,origin)=>fetch(`${url}/device/event`,{method:'POST',headers:{'Content-Type':'application/json',...(origin?{Origin:origin}:{})},body:JSON.stringify(event)});
+  const post=(event,origin,token=TOKEN)=>fetch(`${url}/device/event`,{method:'POST',headers:{'Content-Type':'application/json',...(origin?{Origin:origin,'X-Turnbit-Token':token}:{})},body:JSON.stringify(event)});
   const preflight=await fetch(`${url}/device/event`,{method:'OPTIONS',headers:{Origin:'file://','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});
-  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),'file://');
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),'file://');assert.match(preflight.headers.get('access-control-allow-headers'),/X-Turnbit-Token/i);
+  // Any website can send Origin: null from a sandboxed frame, so a page's request needs the plugin's token.
+  assert.equal((await post({type:'command',command:'toggle'},'null','')).status,403);
+  assert.equal((await post({type:'command',command:'toggle'},'null','b'.repeat(64))).status,403);
+  assert.equal((await post({type:'command',command:'toggle'},'file://','')).status,403);
+  assert.equal(events.length,0,'nothing without the token reaches turnbit');assert.equal(rejected,3);
+  assert.equal((await post({type:'heartbeat'},'https://example.com',TOKEN)).status,403,'an ordinary website is refused even with the token');
   assert.equal((await post({type:'dial',delta:1,held:true},'null')).status,204);assert.deepEqual(events[0],{type:'dial',delta:1,held:true});
   assert.equal((await post({type:'command',command:'next'})).status,204);
   assert.equal((await post({type:'command',command:'delete'})).status,400);assert.equal((await post({type:'dial',delta:Infinity})).status,400);

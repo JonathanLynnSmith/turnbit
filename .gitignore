@@ -16,6 +16,9 @@ release/
 # Local reference images and screenshots (not shipped)
 artifacts/
 
+# Written into the installed plugin; never part of the source copy
+ulanzi-plugin/**/bridge-token.js
+
 # Agent / AI tool scratch files
 .hermes/
 .claude/settings.local.json

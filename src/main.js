@@ -20,6 +20,7 @@ const {
 const { createDesktopWindow } = require('./desktop/window');
 const { registerDesktopIpc } = require('./desktop/ipc');
 const { keepExistingProfile } = require('./desktop/profile');
+const { createTokenCheck } = require('./desktop/ulanzi-plugin');
 const { createSettingsStorage } = require('./desktop/settings-storage');
 const { createSessionStorage } = require('./desktop/session-storage');
 const { createBridge } = require('./bridge');
@@ -153,14 +154,26 @@ else {
     const bridgePort =
       process.env.TURNBIT_BRIDGE_PORT || process.env.DIALPOD_BRIDGE_PORT;
     displayWake = new DisplayWake(powerSaveBlocker);
+    // A plugin installed before tokens existed, or into another folder, is refused.
+    const PLUGIN_OUTDATED =
+      'The dial plugin needs reinstalling before turnbit will accept it. Keyboard and mouse still work.';
     bridge = createBridge(
       (event) => {
+        if (bridgeError === PLUGIN_OUTDATED) bridgeError = undefined;
         displayWake.note(event);
         const action = desktop.hardware(event);
         if (action === 'forward') input.handle(event);
         else if (action === 'wake') send('device-event', { type: 'wake' });
       },
       Number(bridgePort || 4765),
+      {
+        authorize: createTokenCheck(),
+        onRejected: () => {
+          if (bridgeError === PLUGIN_OUTDATED) return;
+          bridgeError = PLUGIN_OUTDATED;
+          send('bridge-error', bridgeError);
+        },
+      },
     );
     bridge.on('error', (error) => {
       // Shown to everyone, with or without a dial, so say what still works.

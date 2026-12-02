@@ -35,7 +35,12 @@ so turnbit holds the display awake while the dial is in use and lets go a minute
 - `POST /device/event` accepts JSON such as `{"type":"command","command":"next"}` or
   `{"type":"dial","delta":1,"held":false}`.
 
-The bridge listens only on your own machine, validates every request, and rejects ordinary websites.
+The bridge listens only on your own machine and validates every request. A request from a web page
+(one with an `Origin` header) must also carry the plugin's token in `X-Turnbit-Token`. Installing the
+plugin writes that token into `bridge-token.js` beside it, and turnbit reads it from there. This
+matters because any website can send `Origin: null` from a sandboxed frame; without the token a page
+you visited could press Play or Like for you. Requests with no `Origin` header come from programs on
+your own machine, which browsers cannot imitate for a POST.
 It never exposes your Spotify login. turnbit also needs port `43821` free for the Spotify login
 callback.
 

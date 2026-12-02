@@ -83,7 +83,12 @@ the ready-made profile in the `ulanzi-plugin` folder, which also maps the side b
 
 Spare buttons can take **Like Current Song**, **Shuffle**, **Repeat**, **Pin Widget**, **Volume Up/Down**,
 or **Seek Back/Forward 10s**. If Ulanzi Studio uses a custom data folder, install with
-`npm run plugin:install -- "your path"`.
+`npm run plugin:install -- "your path"`. turnbit reads the plugin's token from Studio's usual folder,
+so a plugin installed elsewhere is refused for now.
+
+Installing writes a private token beside the plugin, and turnbit only accepts commands that carry it.
+If turnbit says **the dial plugin needs reinstalling**, the plugin was installed before this existed:
+run the two commands above again.
 
 ## Using turnbit
 

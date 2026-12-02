@@ -2,6 +2,7 @@
 // A Studio connection indicates plugin availability, not physical BLE pairing.
 const UUID = 'com.turnbit.spotify';
 const BRIDGE = 'http://127.0.0.1:4765/device/event';
+// bridge-token.js, written when the plugin is installed, sets TURNBIT_BRIDGE_TOKEN; turnbit refuses requests without it.
 const actions = new Set(['pin','like','shuffle','repeat','toggle','previous','next','volume-up','volume-down','seek-back','seek-forward','menu']);
 const pendingEvents=[];
 let sending=false;
@@ -17,7 +18,7 @@ async function drain() {
   sending=true;
   try{while(pendingEvents.length){
     const event=pendingEvents.shift();
-    try { const response=await fetch(BRIDGE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event),signal:AbortSignal.timeout(2000)});if(!response.ok)throw new Error(`Bridge HTTP ${response.status}`); }
+    try { const response=await fetch(BRIDGE,{method:'POST',headers:{'Content-Type':'application/json',...(globalThis.TURNBIT_BRIDGE_TOKEN?{'X-Turnbit-Token':globalThis.TURNBIT_BRIDGE_TOKEN}:{})},body:JSON.stringify(event),signal:AbortSignal.timeout(2000)});if(!response.ok)throw new Error(`Bridge HTTP ${response.status}`); }
     catch(error){pendingEvents.length=0;console.warn('[turnbit] Keep the desktop widget running:',error.message);break;}
   }}finally{sending=false;}
 }

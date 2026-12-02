@@ -15,6 +15,7 @@ only for the external Ulanzi plugin; there is no frontend server to deploy.
 | `src/desktop/window.js` | Native window lifecycle, placement, interface constraints, visibility, click-through, and move/resize gestures |
 | `src/desktop/ipc.js` | Register and remove desktop IPC handlers; delegate to services and native operations |
 | `src/desktop/*storage.js` | Filesystem persistence and injected secure storage |
+| `src/desktop/ulanzi-plugin.js` | Ulanzi Studio's plugin folder and the bridge token the installed plugin carries |
 | `src/integrations/spotify/` | Authentication, HTTP policy, provider codecs, recovery, and local-media reconciliation |
 | `src/spotify.js` | Compose the Spotify integration and coordinate its playback actions and like confirmation |
 | `src/media-session.js`, `src/mac-media-session.js` | The Spotify desktop app's local controls: Windows media sessions through a PowerShell helper, macOS through AppleScript. Both expose the same `state`, `current()`, and `command()` |
