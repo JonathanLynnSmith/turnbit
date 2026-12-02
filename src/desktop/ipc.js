@@ -69,7 +69,11 @@ function registerDesktopIpc({
     'spotify:configure': (_, id) => spotify.configure(id),
     'spotify:login': () => spotify.login(),
     'spotify:logout': () => spotify.logout(),
-    'spotify:status': () => spotify.status(),
+    // Harnesses start with nothing connected, so they skip the first-run setup.
+    'spotify:status': () => ({
+      ...spotify.status(),
+      skipSetup: process.env.TURNBIT_SKIP_SETUP === '1',
+    }),
     'spotify:devices': () => spotify.getDevices(),
     'spotify:recovery': (_, value) =>
       settings ? settings.recovery(value) : spotify.configureRecovery(value),

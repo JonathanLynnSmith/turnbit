@@ -325,8 +325,27 @@
           <button type="button" class="dismiss" aria-label="Close">×</button>
         </div>
         <p>
-          Control Spotify on your computer or another Spotify Connect device.
+          turnbit runs a silent demo until you connect. Spotify Premium is
+          required.
         </p>
+        <ol class="setup-steps">
+          <li>
+            Create an app in your
+            <a id="dashboard" href="https://developer.spotify.com/dashboard"
+              >Spotify developer dashboard</a
+            >, with Web API selected.
+          </li>
+          <li>
+            Add this redirect URI to the app:
+            <code>http://127.0.0.1:43821/callback</code>
+          </li>
+          <li>
+            Under User Management, add the email of each Spotify account that
+            will use turnbit. Until Spotify approves the app, only those
+            accounts can connect.
+          </li>
+          <li>Paste the app's Client ID below and connect.</li>
+        </ol>
         <label for="clientId">Spotify Client ID</label
         ><input
           id="clientId"
@@ -336,21 +355,19 @@
           spellcheck="false"
         />
         <p class="small">
-          Register this redirect URI in your
-          <a id="dashboard" href="https://developer.spotify.com/dashboard"
-            >Spotify app</a
-          >:
-        </p>
-        <code>http://127.0.0.1:43821/callback</code>
-        <p class="small">
-          Requires Premium and an authorized app user. Reconnect to authorize
-          playlist and song browsing.
+          Already connected? Connect again to grant newer permissions.
         </p>
         <button class="primary" type="submit" id="login">Connect Spotify</button
         ><button type="button" id="logout">Disconnect / return to demo</button>
         <p id="settingsMessage" role="status"></p>
         <details>
-          <summary>D100H controls</summary>
+          <summary>Dial setup (optional)</summary>
+          <p>
+            Keyboard and mouse work without a dial. For the Ulanzi D100H,
+            install the turnbit plugin in Ulanzi Studio and assign its actions
+            to the dial and keys. Settings > Connections shows whether the dial
+            is connected.
+          </p>
           <p>
             Rotate: highlight a menu item. Press: select. Top buttons: Previous,
             Play/Pause, Next. Side button: Menu/Back. Volume is available in

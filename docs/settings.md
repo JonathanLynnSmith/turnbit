@@ -11,7 +11,7 @@ Settings opens with:
 | Row | What it is |
 | --- | --- |
 | Display | **Window** (an ordinary window) or **Widget** (floats at your screen's edge) |
-| Spotify Account | Connect or disconnect; shows Connected or Not connected |
+| Connections | Spotify, the playback device, and the dial, each with its status; Run Setup Again reopens the Spotify setup steps |
 | General | When Now Playing opens, visibility, and startup |
 | Playback | What plays, and on which device |
 | Controls | How the dial, buttons, and mouse respond |

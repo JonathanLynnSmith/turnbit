@@ -15,6 +15,9 @@ dialog label { display: block; font-size: var(--tb-type-caption); margin-top: va
 dialog input { width: 100%; margin-top: var(--tb-space-2); padding: var(--tb-space-3); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-control); background: var(--tb-canvas); color: var(--tb-text); font-size: var(--tb-type-body); }
 dialog code { font-size: var(--tb-type-caption); user-select: all; overflow-wrap: anywhere; }
 dialog .small { font-size: var(--tb-type-caption); }
+dialog .setup-steps { margin: 0; padding-left: var(--tb-space-5); color: var(--tb-text-secondary); font-size: var(--tb-type-body); line-height: 1.6; }
+dialog .setup-steps li + li { margin-top: var(--tb-space-2); }
+dialog .setup-steps code { display: block; }
 dialog a { color: var(--tb-accent); }
 dialog button:not(.dismiss) { width: 100%; min-height: 40px; margin-top: var(--tb-space-2); padding: var(--tb-space-3); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-control); background: var(--tb-surface-raised); color: var(--tb-text); font-size: var(--tb-type-body); cursor: pointer; transition: background-color var(--tb-duration-feedback) ease; }
 dialog button:not(.dismiss):hover { background: var(--tb-surface-hover); }

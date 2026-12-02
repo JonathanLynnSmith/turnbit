@@ -1771,6 +1771,10 @@ if (api) {
       if (auth.connected) {
         demo = false;
         refresh();
+      } else if (!auth.clientId && !auth.skipSetup && !preferences.setupShown) {
+        // First run: show the setup steps once. Settings > Connections reopens them.
+        savePreferences({ setupShown: true });
+        openSettings();
       }
       drawNavigation();
       render();

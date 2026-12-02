@@ -20,7 +20,7 @@ app.whenReady().then(async()=>{try{
     await js(`savePreferences({interfaceStyle:'${style}'});`);
     assert.deepEqual(await js(`[preferences.interfaceStyle,document.body.dataset.interface,Object.hasOwn(JSON.parse(localStorage.getItem('turnbit-preferences')),'interfaceStyle')]`),[undefined,'radial',false],`${style} selection is dropped and turnbit stays`);
   }
-  assert.equal(await labels(),'Display, Spotify Account, General, Playback, Controls, Appearance, Reset to Defaults','Display and the account, four categories in the usual app order, then one reset');
+  assert.equal(await labels(),'Display, Connections, General, Playback, Controls, Appearance, Reset to Defaults','Display and the account, four categories in the usual app order, then one reset');
   assert.equal(await js(`nav.current.rows.find(r=>r.label==='Playback').detail`),'What plays, and on which device','categories have subtitles');
   assert.equal((await page()).highlighted,'General','Settings opens on the first category');
   // This harness runs as the widget, so the widget's own settings are the ones listed.

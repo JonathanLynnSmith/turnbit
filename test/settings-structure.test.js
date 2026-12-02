@@ -4,9 +4,10 @@ const { loadPreferences } = require('../renderer/settings/preferences');
 
 // Builds the settings controller with stand-ins for the view, so the menu's
 // structure can be checked without a window.
-async function controller({ windowMode, startAtLogin } = {}) {
-  const { createSettingsController } =
-    await import('../renderer/features/settings-controller.mjs');
+async function controller({ windowMode, startAtLogin, hardware } = {}) {
+  const { createSettingsController } = await import(
+    '../renderer/features/settings-controller.mjs'
+  );
   const preferences = {
     ...loadPreferences({ getItem: () => null }, { demoCount: 3 }),
     windowMode,
@@ -22,10 +23,12 @@ async function controller({ windowMode, startAtLogin } = {}) {
   const settings = createSettingsController({
     preferences,
     nav,
-    api:
-      startAtLogin === undefined
-        ? {}
-        : { startAtLogin: async () => startAtLogin },
+    api: {
+      ...(startAtLogin !== undefined && {
+        startAtLogin: async () => startAtLogin,
+      }),
+      ...(hardware && { hardware: async () => hardware }),
+    },
     push: (page) => {
       pages.push(page);
       return page;
@@ -89,7 +92,7 @@ test('Settings opens on the first category, with Display, the account, and one r
     page.rows.map((row) => row.label),
     [
       'Display',
-      'Spotify Account',
+      'Connections',
       'General',
       'Playback',
       'Controls',
@@ -99,7 +102,7 @@ test('Settings opens on the first category, with Display, the account, and one r
   );
   assert.equal(page.rows[page.selected].label, 'General');
   assert.equal(page.rows[0].detail, 'Window');
-  assert.equal(page.rows[1].detail, 'Not connected');
+  assert.equal(page.rows[1].detail, 'Demo');
   assert.equal(
     everyRow(settings).some((row) => row.action === 'reset-settings'),
     false,
@@ -108,7 +111,15 @@ test('Settings opens on the first category, with Display, the account, and one r
   await settings.select(page.rows.at(-1));
   assert.deepEqual(
     pages.at(-1).rows.map((row) => row.group),
-    ['all', 'general', 'playback', 'controls', 'appearance', 'window', 'widget'],
+    [
+      'all',
+      'general',
+      'playback',
+      'controls',
+      'appearance',
+      'window',
+      'widget',
+    ],
   );
   assert.ok(pages.at(-1).rows.every((row) => row.help));
 });
@@ -118,7 +129,10 @@ test('Start at Login is offered only where the app can report it', async () => {
     settings
       .settingsRows('general')
       .find((row) => row.action === 'start-at-login');
-  assert.equal(find((await controller({ windowMode: true })).settings), undefined);
+  assert.equal(
+    find((await controller({ windowMode: true })).settings),
+    undefined,
+  );
   const on = (await controller({ windowMode: true, startAtLogin: true }))
     .settings;
   assert.equal(find(on).detail, 'On');
@@ -133,4 +147,38 @@ test('pages opened from a setting carry descriptions for their own rows', async 
   assert.ok(pages.at(-1).rows.every((row) => row.help));
   settings.showMenuBackground();
   assert.ok(pages.at(-1).rows.every((row) => row.help));
+});
+
+test('Connections shows Spotify, the device, and the dial, and can rerun setup', async () => {
+  const dial = async (hardware) => {
+    const { settings, pages } = await controller({
+      windowMode: true,
+      hardware,
+    });
+    await settings.showConnections();
+    return pages.at(-1);
+  };
+  const page = await dial();
+  assert.deepEqual(
+    page.rows.map((row) => [row.label, row.action, row.detail]),
+    [
+      ['Spotify', 'connect', 'Not connected'],
+      ['Playback Device', 'devices', 'None'],
+      ['Dial', 'dial-status', 'Not detected'],
+      ['Run Setup Again', 'connect', undefined],
+    ],
+  );
+  assert.ok(page.rows.every((row) => row.help));
+  const dialRow = (p) => p.rows.find((row) => row.label === 'Dial');
+  assert.equal(dialRow(await dial({ pluginOnline: true })).detail, 'Connected');
+  const refused = dialRow(
+    await dial({
+      pluginOnline: true,
+      error: 'The dial plugin needs reinstalling.',
+    }),
+  );
+  assert.deepEqual(
+    [refused.detail, refused.help],
+    ['Needs attention', 'The dial plugin needs reinstalling.'],
+  );
 });

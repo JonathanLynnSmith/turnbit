@@ -70,6 +70,9 @@ export function createSettingsController({
     'window-mode':
       'Window is an ordinary window. Widget floats at the edge of your screen.',
     connect: 'Connect or disconnect your Spotify account.',
+    connections:
+      'Whether Spotify, a playback device, and the dial are connected.',
+    'run-setup': 'Go through the Spotify setup steps again.',
     'reset-page': 'Put settings back the way they came.',
     'now-playing-opens':
       'Automatically: opens when you press Play, pick a song, or stop browsing. Only When Asked: stays where you are.',
@@ -460,9 +463,9 @@ export function createSettingsController({
         detail: preferences.windowMode ? 'Window' : 'Widget',
       },
       {
-        label: 'Spotify Account',
-        action: 'connect',
-        detail: getState().demo ? 'Not connected' : 'Connected',
+        label: 'Connections',
+        action: 'connections',
+        detail: getState().demo ? 'Demo' : 'Spotify connected',
         branch: true,
         showDetail: true,
       },
@@ -483,6 +486,51 @@ export function createSettingsController({
       title: 'Settings',
       rows,
       selected: rows.findIndex((row) => row.action === 'settings-group'),
+    });
+  }
+  // What the dial bridge reports, as a status and what to do about it.
+  function dialStatus(status) {
+    if (status?.error) return ['Needs attention', status.error];
+    if (status?.pluginOnline)
+      return ['Connected', 'The turnbit plugin in Ulanzi Studio is connected.'];
+    return [
+      'Not detected',
+      'Open Ulanzi Studio with the turnbit plugin installed. Keyboard and mouse work without a dial.',
+    ];
+  }
+  async function showConnections() {
+    const { demo, playback } = getState();
+    let status = null;
+    try {
+      status = await api.hardware();
+    } catch {}
+    const [dialDetail, dialHelp] = dialStatus(status);
+    push({
+      title: 'Connections',
+      rows: [
+        {
+          label: 'Spotify',
+          action: 'connect',
+          detail: demo ? 'Not connected' : 'Connected',
+          branch: true,
+          showDetail: true,
+        },
+        {
+          label: 'Playback Device',
+          action: 'devices',
+          detail: demo ? 'None' : playback?.device?.name || 'None active',
+          branch: true,
+          showDetail: true,
+        },
+        {
+          label: 'Dial',
+          action: 'dial-status',
+          detail: dialDetail,
+          help: dialHelp,
+          showDetail: true,
+        },
+        { label: 'Run Setup Again', action: 'connect', key: 'run-setup' },
+      ],
     });
   }
   function showResetPage() {
@@ -854,6 +902,12 @@ export function createSettingsController({
       case 'connect':
         openSettings();
         break;
+      case 'connections':
+        await showConnections();
+        break;
+      // The dial row only reports; its description says what to do.
+      case 'dial-status':
+        break;
       case 'pin':
         await togglePin();
         break;
@@ -1070,6 +1124,7 @@ export function createSettingsController({
     showSetting,
     showTransparency,
     showDevices,
+    showConnections,
     coldStartName,
     showColdStart,
     showColdStartPlaylists,

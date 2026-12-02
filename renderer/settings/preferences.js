@@ -84,6 +84,7 @@
       backdropLayout: 'overlay',
       menuBackground: 'match',
       menuTimeout: 3,
+      setupShown: false,
     };
     try {
       const saved = JSON.parse(
@@ -102,6 +103,7 @@
         'hoverBack',
         'windowMode',
         'nowPlayingBackdrop',
+        'setupShown',
       ])
         if (typeof saved[key] === 'boolean') preferences[key] = saved[key];
       if (NOW_PLAYING_OPENS.includes(saved.nowPlayingOpens))

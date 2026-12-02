@@ -6,3 +6,5 @@ const { app } = require('electron');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
+// Harness profiles start with nothing connected; keep the first-run setup from covering them.
+process.env.TURNBIT_SKIP_SETUP = '1';
