@@ -4,7 +4,8 @@
 // of yours without waiting for Spotify to answer.
 export function createQueuePanel({ $, api, getState, library }) {
   const panel = $('#queuePanel'),
-    list = $('#queuePanelList');
+    list = $('#queuePanelList'),
+    live = $('#queuePanelLive');
   let rows = [],
     open = false,
     request = 0;
@@ -20,6 +21,7 @@ export function createQueuePanel({ $, api, getState, library }) {
     }
     li.className = 'queue-song';
     li.toggleAttribute('data-current', i === 0);
+    if (i === 0) li.setAttribute('aria-current', 'true');
     li.toggleAttribute('data-added', !!row.added);
     li.toggleAttribute('data-spotify', fromSpotify);
     if (i > 0) li.dataset.n = n;
@@ -28,6 +30,8 @@ export function createQueuePanel({ $, api, getState, library }) {
     title.textContent = row.label;
     artist.textContent = row.detail || '';
     li.append(title, artist);
+    // Long names are cut off; the tooltip has them whole.
+    li.title = [row.label, row.detail].filter(Boolean).join(' — ');
     return li;
   }
   function draw() {
@@ -61,6 +65,9 @@ export function createQueuePanel({ $, api, getState, library }) {
     if (ask === request) draw();
   }
   function setOpen(on) {
+    // Closing makes the panel inert, which would drop keyboard focus on the floor; hand it back to the menu.
+    if (!on && panel.contains(document.activeElement))
+      $('#radial [aria-selected="true"]')?.focus();
     open = on;
     panel.dataset.open = String(on);
     panel.inert = !on;
@@ -85,6 +92,7 @@ export function createQueuePanel({ $, api, getState, library }) {
       detail: track?.artists?.join(', ') || '',
     });
     draw();
+    live.textContent = `Added ${label} to the queue, number ${at}`;
     const target = list.children[at];
     target.scrollIntoView({ block: 'nearest' });
     const land = () => {

@@ -7,7 +7,7 @@ body[data-interface=radial] #radial{display:block;position:relative;z-index:1;wi
 .radial-label>small{display:block;font-size:10px;font-weight:400;letter-spacing:1.25px;line-height:1.6;color:var(--tb-text-secondary);opacity:.7;overflow:hidden;text-overflow:ellipsis}
 .radial-label>small:empty{display:none}
 .radial-label[aria-selected=true]{font-weight:400;color:var(--tb-text)}
-.radial-label:focus-visible{outline:0;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1px}
+.radial-label:focus-visible{outline:0;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
 .radial-label:disabled{cursor:default}
 .radial-label.has-playlist-cover{padding-left:56px}
 .radial-label.has-playlist-cover::before{content:'';position:absolute;left:2px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:var(--tb-radius-small);background:#191414;box-shadow:0 4px 14px #0006;pointer-events:none}
@@ -565,7 +565,7 @@ body[data-edge='right'] #queuePanel[data-open='true']{translate:0 0}
 .queue-song[data-current]::before{content:'';width:10px;border-radius:50%;height:10px;background:var(--tb-accent);opacity:1;animation:queue-now 1.6s ease-in-out infinite}
 .queue-song[data-current] > span{color:var(--tb-accent)}
 .queue-song[data-added]::before{color:var(--tb-accent);font-weight:800}
-.queue-song[data-spotify]{opacity:0.5}
+.queue-song[data-spotify]{opacity:0.7}
 .queue-divider{margin:14px 0 4px 40px;color:var(--tb-text-secondary);font:700 10px/1 var(--tb-font-ui);letter-spacing:1.8px;text-transform:uppercase;opacity:0.7}
 .queue-empty{padding:12px 4px;color:var(--tb-text-secondary);font:400 13px/1.4 var(--tb-font-ui)}
 .queue-song.arriving{opacity:0}
@@ -584,4 +584,6 @@ body[data-align='right'] #radial .radial-label:is([data-action='song'],[data-add
 @keyframes queue-plus{0%{scale:0}}
 @keyframes queue-plus-sent{40%{scale:1.35;rotate:90deg}}
 @keyframes queue-flash{25%{color:var(--tb-accent)}}
-@media (prefers-reduced-motion: reduce){#queuePanel,#queuePanel[data-open='true']{transition:none}.queue-song[data-current]::before,.queue-song.landed,.queue-song.landed::before,#radial .radial-label:is([data-action='song'],[data-added])::before{animation:none}}
+@media (prefers-reduced-motion: reduce){#queuePanel,#queuePanel[data-open='true'],#radialBackdrop{transition:none}.queue-song[data-current]::before,.queue-song.landed,.queue-song.landed::before,#radial .radial-label:is([data-action='song'],[data-added])::before{animation:none}}
+/* Read by screen readers only. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
