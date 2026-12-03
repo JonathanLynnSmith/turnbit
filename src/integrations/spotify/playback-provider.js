@@ -11,6 +11,7 @@ const capabilities = Object.freeze({
   shuffle: true,
   repeat: true,
   device: true,
+  queue: true,
 });
 
 function normalizePlayback(raw, observedAt = Date.now()) {
@@ -77,6 +78,7 @@ function createSpotifyPlaybackProvider(client, { now = Date.now } = {}) {
       return snapshot(client.merge(await client.getPlaybackState()));
     },
     async command(command, value) {
+      if (command === 'queue') value = { uri: value?.trackId };
       if (command === 'play-item') {
         value = {
           uri: value?.trackId,

@@ -1,6 +1,7 @@
 const http = require('node:http');
 const commands = new Set([
   'pin',
+  'queue-mode',
   'like',
   'shuffle',
   'repeat',

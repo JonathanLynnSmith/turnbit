@@ -62,6 +62,6 @@
  *
  * Commands: play/pause/toggle/next/previous, volume (0–100), seek (milliseconds),
  * like/shuffle/repeat, device ({id, name, type}), play-item ({trackId?, contextId?,
- * position?, track?: PlaybackTrack}). Recovery stays inside the provider.
+ * position?, track?: PlaybackTrack}), queue ({trackId}). Recovery stays inside the provider.
  */
 module.exports = {};

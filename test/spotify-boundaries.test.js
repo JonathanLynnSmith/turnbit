@@ -153,3 +153,31 @@ test('a denied library page explains itself in the message, and pages ask for 50
   });
   assert.equal((await full.page({ kind: 'songs', offset: 50 })).nextOffset, 100);
 });
+
+test('Up Next lists the current item, then the queue, without paging', async () => {
+  const { createSpotifyLibraryProvider } = require('../src/integrations/spotify/library-provider');
+  const song = (n) => ({ uri: `spotify:track:${String(n).repeat(22)}`, name: `Song ${n}` });
+  const provider = createSpotifyLibraryProvider({
+    library: async (kind) => {
+      assert.equal(kind, 'queue');
+      return { currently_playing: song(1), queue: [song(2), song(3)] };
+    },
+  });
+  const page = await provider.page({ kind: 'queue', offset: 0 });
+  assert.deepEqual(page.items.map((item) => item.track.title), ['Song 1', 'Song 2', 'Song 3']);
+  assert.equal(page.nextOffset, null);
+  const idle = createSpotifyLibraryProvider({ library: async () => ({ currently_playing: null, queue: [] }) });
+  assert.deepEqual((await idle.page({ kind: 'queue', offset: 0 })).items, []);
+});
+
+test('adding to the queue sends only a Spotify song or episode', async () => {
+  const { SpotifyClient } = require('../src/spotify');
+  const client = new SpotifyClient(() => {}, { session: {} });
+  const calls = [];
+  client.api = async (url, options) => calls.push([url, options?.method]);
+  const uri = 'spotify:track:' + 'a'.repeat(22);
+  assert.equal(await client.command('queue', { uri }), undefined);
+  assert.deepEqual(calls, [[`/me/player/queue?uri=${encodeURIComponent(uri)}`, 'POST']]);
+  await assert.rejects(client.command('queue', { uri: 'spotify:local:x' }), /Only Spotify songs/);
+  assert.equal(calls.length, 1);
+});

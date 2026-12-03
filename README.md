@@ -82,7 +82,7 @@ the ready-made profile in the `ulanzi-plugin` folder, which also maps the side b
 | Top right button | Next Track |
 | Left side, upper button | Menu / Back |
 
-Spare buttons can take **Like Current Song**, **Shuffle**, **Repeat**, **Pin Widget**, **Volume Up/Down**,
+Spare buttons can take **Queue Mode**, **Like Current Song**, **Shuffle**, **Repeat**, **Pin Widget**, **Volume Up/Down**,
 or **Seek Back/Forward 10s**. If Ulanzi Studio uses a custom data folder, install with
 `npm run plugin:install -- "your path"`. turnbit reads the plugin's token from Studio's usual folder,
 so a plugin installed elsewhere is refused for now.
@@ -106,6 +106,13 @@ choose **Install Dial Plugin** again and restart Studio.
 
 Every list starts with a **Back** row, so the dial alone gets you everywhere. Rest on **Back**,
 **Now Playing** (top of Home), or **Load more** (end of a long list) for a second and it runs on its own.
+
+**Up Next** on Home shows the song playing now, then what's queued. Songs you added from turnbit wear a green **+**;
+a **From Spotify** divider marks where Spotify carries on by itself. Songs queued from the Spotify app count as Spotify's.
+
+**Queue Mode** makes a press on a song add it to the queue instead of playing it. Turn it on or off with a D100H key
+assigned to **Queue Mode** in Ulanzi Studio, or **Q** on the keyboard. The queue slides in beside the menu while it's on
+(its **×** turns Queue Mode off), the highlighted song shows a **+**, and each song you add flies into its place in the queue.
 
 ### Window Mode
 

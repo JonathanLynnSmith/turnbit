@@ -16,6 +16,12 @@ function createSpotifyLibraryProvider(client) {
           );
         throw error;
       }
+      if (kind === 'queue')
+        raw = {
+          items: [raw?.currently_playing, ...(raw?.queue || [])]
+            .filter(Boolean)
+            .map((item) => ({ item })),
+        };
       const items = (raw?.items || []).map((entry, index) => {
         if (kind === 'playlists')
           return {

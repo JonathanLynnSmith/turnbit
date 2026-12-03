@@ -240,6 +240,7 @@ body[data-render-suspended=true] *{animation-play-state:paused!important}
 .row-icon-settings{--icon:url('assets/menu-settings.svg')}
 .row-icon-playlists{--icon:url('assets/menu-playlists.svg')}
 .row-icon-liked-songs{--icon:url('assets/menu-liked-songs.svg')}
+.row-icon-up-next{--icon:url('assets/menu-up-next.svg')}
 #radial .radial-label.radial-control .row-icon-playing{width:1.1em;height:1.1em;margin-right:.55em;vertical-align:-.18em}
 body[data-back-hold=true] #radial .radial-label.radial-control[aria-selected=true] .row-icon-playing{background:conic-gradient(var(--tb-accent) calc(var(--back-hold,0)*1turn),color-mix(in srgb,var(--tb-accent) 28%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 2.4px),#000 calc(100% - 2px),#000 calc(100% - .6px),#0000 100%);mask:radial-gradient(farthest-side,#0000 calc(100% - 2.4px),#000 calc(100% - 2px),#000 calc(100% - .6px),#0000 100%)}
 body[data-back-hold=true] #radial .radial-label.radial-control[aria-selected=true] .row-icon-playing i{visibility:hidden}
@@ -539,3 +540,48 @@ body[data-player-column=narrow] .radial-backdrop-song .song-title-detail{font-si
 .mini-cover .turnbit-artwork::after{content:none}
 
 @media(prefers-reduced-transparency:reduce){body[data-menu-background=glass] #radialMenuPanel{background:var(--tb-surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Queue Mode's panel: the real queue slides in on the side away from the menu. Songs are numbered; yours in accent, the playing song glows, and Spotify's own picks sit quieter below a divider. */
+/* The panel is part of the display, not laid over it: while it's open, Now Playing gives up the panel's strip (--queue-w) and re-centres in what's left. */
+body{--queue-w:0px}
+body[data-queue-mode='true']{--queue-w:min(320px,40vw)}
+#radialBackdrop{transition:--artwork-color 0.5s ease,right 0.5s cubic-bezier(0.2,0.9,0.25,1),left 0.5s cubic-bezier(0.2,0.9,0.25,1)}
+body:not([data-edge='right']) #radialBackdrop{right:var(--queue-w)}
+body[data-edge='right'] #radialBackdrop{left:var(--queue-w)}
+#queuePanel{position:fixed;top:0;bottom:0;right:0;z-index:5;width:min(320px,40vw);padding:30px 22px 24px;display:flex;flex-direction:column;gap:16px;background:var(--tb-canvas);box-shadow:-1px 0 0 var(--tb-border);translate:100% 0;visibility:hidden;transition:translate 0.5s cubic-bezier(0.2,0.9,0.25,1),visibility 0s 0.5s}
+#queuePanel[data-open='true']{translate:0 0;visibility:visible;transition:translate 0.5s cubic-bezier(0.2,0.9,0.25,1),visibility 0s}
+body[data-edge='right'] #queuePanel{right:auto;left:0;translate:-100% 0;box-shadow:1px 0 0 var(--tb-border)}
+body[data-edge='right'] #queuePanel[data-open='true']{translate:0 0}
+#queuePanel header{display:flex;align-items:center;gap:10px}
+#queuePanel h2{margin:0;color:var(--tb-text-secondary);font:700 11px/1 var(--tb-font-ui);letter-spacing:2px;text-transform:uppercase}
+.queue-panel-icon{width:22px;height:22px;background:var(--tb-accent);-webkit-mask:url('assets/queue-add.svg') center/contain no-repeat;mask:url('assets/queue-add.svg') center/contain no-repeat}
+#queuePanelClose{margin-left:auto;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--tb-text-secondary);font-size:20px;line-height:1;cursor:pointer}
+#queuePanelClose:hover{background:var(--tb-surface-hover,#ffffff14);color:var(--tb-text)}
+#queuePanelList{flex:1;margin:0;padding:0 4px 0 0;list-style:none;overflow-y:auto;scrollbar-width:thin}
+.queue-song{display:grid;grid-template-columns:24px 1fr;column-gap:12px;align-items:center;padding:9px 8px 9px 4px;border-radius:var(--tb-radius-control,10px)}
+.queue-song::before{content:attr(data-n);grid-row:span 2;justify-self:center;color:var(--tb-text-secondary);font:600 13px/1 var(--tb-font-ui);font-variant-numeric:tabular-nums}
+.queue-song > span{overflow:hidden;color:var(--tb-text);font:500 15px/1.3 var(--tb-font-ui);white-space:nowrap;text-overflow:ellipsis}
+.queue-song > small{overflow:hidden;color:var(--tb-text-secondary);font:400 12px/1.3 var(--tb-font-ui);white-space:nowrap;text-overflow:ellipsis}
+.queue-song[data-current]{background:color-mix(in srgb,var(--tb-accent) 12%,transparent)}
+.queue-song[data-current]::before{content:'';width:10px;border-radius:50%;height:10px;background:var(--tb-accent);opacity:1;animation:queue-now 1.6s ease-in-out infinite}
+.queue-song[data-current] > span{color:var(--tb-accent)}
+.queue-song[data-added]::before{color:var(--tb-accent);font-weight:800}
+.queue-song[data-spotify]{opacity:0.5}
+.queue-divider{margin:14px 0 4px 40px;color:var(--tb-text-secondary);font:700 10px/1 var(--tb-font-ui);letter-spacing:1.8px;text-transform:uppercase;opacity:0.7}
+.queue-empty{padding:12px 4px;color:var(--tb-text-secondary);font:400 13px/1.4 var(--tb-font-ui)}
+.queue-song.arriving{opacity:0}
+.queue-song.landed{animation:queue-land 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+.queue-song.landed::before{animation:queue-plus-sent 0.5s ease}
+@keyframes queue-land{0%{opacity:0;scale:0.9;background:color-mix(in srgb,var(--tb-accent) 35%,transparent)}40%{opacity:1;scale:1.03}100%{scale:1;background:transparent}}
+@keyframes queue-now{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--tb-accent) 25%,transparent)}}
+/* In Queue Mode the highlighted song wears a + : pressing it queues. Songs you added keep a bare + in Up Next. The + is two drawn bars, so it sits dead centre whatever the font. */
+body[data-queue-mode='true'] #radial .radial-label[data-action='song'][aria-selected='true']::before,#radial .radial-label[data-added]::before{--plus:var(--tb-canvas);content:'';position:absolute;left:-34px;top:14px;width:24px;height:24px;border-radius:50%;background:linear-gradient(var(--plus),var(--plus)) center / 12px 2.5px no-repeat,linear-gradient(var(--plus),var(--plus)) center / 2.5px 12px no-repeat,var(--tb-accent);animation:queue-plus 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+#radial .radial-label[data-added]::before{--plus:var(--tb-accent);background:linear-gradient(var(--plus),var(--plus)) center / 12px 2.5px no-repeat,linear-gradient(var(--plus),var(--plus)) center / 2.5px 12px no-repeat;animation:none}
+body[data-align='right'] #radial .radial-label:is([data-action='song'],[data-added])::before{left:auto;right:-34px}
+#radial .radial-label.queued > span{animation:queue-flash 0.7s ease}
+#radial .radial-label.queued::before{animation:queue-plus-sent 0.5s ease}
+/* The title that flies from the menu into the queue panel. */
+.queue-fly{position:fixed;z-index:7;max-width:260px;padding:5px 14px;border-radius:var(--tb-radius-round);background:var(--tb-accent);color:var(--tb-canvas);font:600 14px/1.3 var(--tb-font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:var(--tb-shadow-surface)}
+@keyframes queue-plus{0%{scale:0}}
+@keyframes queue-plus-sent{40%{scale:1.35;rotate:90deg}}
+@keyframes queue-flash{25%{color:var(--tb-accent)}}
+@media (prefers-reduced-motion: reduce){#queuePanel,#queuePanel[data-open='true']{transition:none}.queue-song[data-current]::before,.queue-song.landed,.queue-song.landed::before,#radial .radial-label:is([data-action='song'],[data-added])::before{animation:none}}

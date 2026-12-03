@@ -41,6 +41,24 @@
       ]
     },
     {
+      "Name": "Queue Mode",
+      "UUID": "com.turnbit.spotify.queue-mode",
+      "Icon": "icon.png",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "Dial"
+      ],
+      "PropertyInspectorPath": "pi/index.html",
+      "States": [
+        {
+          "Name": "Default",
+          "Image": "icon.png"
+        }
+      ]
+    },
+    {
       "Name": "Like Current Song",
       "UUID": "com.turnbit.spotify.like",
       "Icon": "icon.png",

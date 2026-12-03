@@ -426,14 +426,19 @@ export function createRadialView({
     document.body.style.setProperty('--ui-scale', scale.toFixed(3));
     // Split View leaves the player what the menu does not cover, measured on screen (the menu is scaled)
     // and compared at design size.
+    // Queue Mode's panel takes its own strip of the window, too.
+    const room =
+      innerWidth -
+      (document.body.dataset.queueMode === 'true'
+        ? $('#queuePanel')?.offsetWidth || 0
+        : 0);
     const column =
       (sharing
         ? Math.max(
             0,
-            innerWidth -
-              Math.round($('#radial')?.getBoundingClientRect().width || 0),
+            room - Math.round($('#radial')?.getBoundingClientRect().width || 0),
           )
-        : innerWidth) / scale;
+        : room) / scale;
     document.body.dataset.playerColumn =
       portrait || column <= PLAYER_STACK_WIDTH ? 'narrow' : 'wide';
   }
@@ -872,6 +877,8 @@ export function createRadialView({
       radial.update(page, page.rows, page.selected, {
         resolve: (row, i) => ({
           label: row.label,
+          action: row.action,
+          added: row.added,
           icon: row.action === 'now' && playing ? 'playing' : row.icon,
           control: row.control,
           detail: radialRowDetail(row),

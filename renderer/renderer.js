@@ -4,6 +4,7 @@ import { createRadialView } from './features/radial-view.mjs';
 import { createPlaybackView } from './features/playback-view.mjs';
 import { createLibraryController } from './features/library-controller.mjs';
 import { createSettingsController } from './features/settings-controller.mjs';
+import { createQueuePanel } from './features/queue-panel.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const { INPUT_STEPS } = window.TurnbitInput;
@@ -165,6 +166,7 @@ function homeRows() {
       icon: 'playlists',
       branch: true,
     },
+    { label: 'Up Next', action: 'up-next', icon: 'up-next', branch: true },
     { label: 'Settings', action: 'settings', icon: 'settings', branch: true },
   ];
 }
@@ -178,6 +180,18 @@ const nav = new window.WheelNavigation(root());
 const idle = new window.IdleNowPlaying(nav);
 const dialOverlay = new window.DialOverlay();
 let dialRevealPress = false;
+// Queue Mode: pressing a song adds it to the queue instead of playing it. It
+// lasts until turned off and is not saved, so turnbit always starts in play mode.
+let queueMode = false,
+  queuePanelTrack = null;
+function setQueueMode(on) {
+  queueMode = on;
+  document.body.dataset.queueMode = String(on);
+  // The queue panel sliding in or out is the feedback.
+  queuePanel.setOpen(on);
+  drawNavigation();
+  syncDialOverlay();
+}
 let silentHardwareActivity = false;
 function noteActivity() {
   if (silentHardwareActivity) return;
@@ -662,6 +676,11 @@ function acceptPlayback(state) {
   // Keep cached Liked Songs current when the playing song's like flips (in turnbit or on another device).
   // Only a flip counts: an old liked song reporting liked:true must not jump to the top of the list.
   libraryController.acceptPlayback(state);
+  // The queue moves on with each song, so an open panel reloads then.
+  if (state?.track?.id !== queuePanelTrack) {
+    queuePanelTrack = state?.track?.id;
+    if (queuePanel.open) queuePanel.refresh();
+  }
   if (state?.likeError) message(state.likeError);
   else if (
     wasLikePending &&
@@ -745,6 +764,10 @@ async function command(cmd, value) {
     toggleIdlePin();
     return true;
   }
+  if (cmd === 'queue-mode') {
+    setQueueMode(!queueMode);
+    return true;
+  }
   if (
     cmd === 'toggle' &&
     !backdropActive() &&
@@ -762,6 +785,10 @@ async function command(cmd, value) {
     seekControl.reset(0);
   }
   if (demo) {
+    if (cmd === 'queue') {
+      message('Connect Spotify to add songs to the queue.');
+      return true;
+    }
     if (['like', 'shuffle', 'repeat'].includes(cmd)) {
       if (cmd === 'like') {
         if (demoLikes.has(index)) demoLikes.delete(index);
@@ -1186,6 +1213,12 @@ const libraryController = createLibraryController({
   lastSongListRow,
   createCache: () => new window.LikedSongsCache(),
 });
+const queuePanel = createQueuePanel({
+  $,
+  api,
+  getState: getPlaybackView,
+  library: libraryController,
+});
 const {
   moreRow,
   loadLibrary,
@@ -1342,10 +1375,25 @@ async function selectItem(fromDial = false) {
     case 'songs':
       showLibrary('songs');
       break;
+    case 'up-next':
+      showLibrary('queue');
+      break;
+    case 'queue-item':
+      break;
     case 'playlist':
       showLibrary('playlist', row.playlist);
       break;
     case 'song':
+      // In Queue Mode a song is added to the queue instead of played.
+      if (queueMode) {
+        if ((await command('queue', { trackId: row.track?.id })) && !demo) {
+          libraryController.noteQueued(row.track?.id);
+          showQueued(row);
+        }
+        break;
+      }
+      await playRow(row);
+      break;
     case 'play-playlist':
       await playRow(row);
       break;
@@ -1615,6 +1663,14 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
   if (e.key === ' ' && !e.repeat) command('toggle');
   if (e.key === 'Enter' && !e.repeat) selectItem();
+  if (
+    e.key.toLowerCase() === 'q' &&
+    !e.repeat &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey
+  )
+    command('queue-mode');
   if (e.key === 'ArrowUp') rotate(-1);
   if (e.key === 'ArrowDown') rotate(1);
   if (e.key === 'ArrowLeft')
@@ -1685,6 +1741,7 @@ $('#connectionForm').onsubmit = async (e) => {
 $('#logout').onclick = async () => {
   try {
     libraryController.clear();
+    if (queuePanel.open) queuePanel.refresh();
     resolveProblems();
     transportHold.cancel();
     seekControl.reset(0);
@@ -1871,6 +1928,30 @@ $('#radial').addEventListener('click', (event) => {
   if (nav.current.kind !== 'list' && event.target.closest('.radial-label'))
     selectItem();
 });
+function restartAnimation(element, name) {
+  element.classList.remove(name);
+  void element.offsetWidth;
+  element.classList.add(name);
+  element.addEventListener(
+    'animationend',
+    () => element.classList.remove(name),
+    {
+      once: true,
+    },
+  );
+}
+// A song added in Queue Mode flashes in the menu and flies into its place in the
+// queue panel, so it is clear why nothing started playing.
+function showQueued(row) {
+  const node = $('#radial .radial-label[aria-selected=true]');
+  if (node) restartAnimation(node, 'queued');
+  queuePanel.add(
+    row.track,
+    row.label,
+    node?.firstChild.getBoundingClientRect(),
+  );
+}
+$('#queuePanelClose').onclick = () => command('queue-mode');
 
 $('#radialVolume').oninput = (event) =>
   changeVolume(Number(event.target.value));
@@ -1972,6 +2053,7 @@ Object.assign(window, {
   backdropActive,
   dismissDialOverlay,
   browseFromPlayer,
+  queuePanel,
 });
 // State the harnesses read and set directly.
 for (const [name, get, set] of [

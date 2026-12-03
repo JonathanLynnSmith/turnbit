@@ -3,7 +3,7 @@
 const UUID = 'com.turnbit.spotify';
 const BRIDGE = 'http://127.0.0.1:4765/device/event';
 // bridge-token.js, written when the plugin is installed, sets TURNBIT_BRIDGE_TOKEN; turnbit refuses requests without it.
-const actions = new Set(['pin','like','shuffle','repeat','toggle','previous','next','volume-up','volume-down','seek-back','seek-forward','menu']);
+const actions = new Set(['pin','queue-mode','like','shuffle','repeat','toggle','previous','next','volume-up','volume-down','seek-back','seek-forward','menu']);
 const pendingEvents=[];
 let sending=false;
 function send(event) {

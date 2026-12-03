@@ -13,7 +13,7 @@ app.whenReady().then(async()=>{try{
   const page=()=>js(`({title:nav.current.title,kind:nav.current.kind,labels:nav.current.rows.map(r=>r.label).join(', '),highlighted:nav.current.rows[nav.current.selected]?.label,depth:nav.stack.length})`);
   for(const style of ['radial']){
     await js(`savePreferences({interfaceStyle:'${style}',lastSongList:null,nowPlayingOpens:'auto',idlePinned:false,visibility:{mode:'off',opacity:100,idleOpacity:0,timeout:10}});demo=true;nav.reset(root());drawNavigation();`);await wait(200);
-    let p=await page();assert.equal(p.labels,'Now Playing, Liked Songs, Playlists, Settings',`${style}: Home layout`);assert.equal(p.highlighted,'Liked Songs','Home opens on Liked Songs');
+    let p=await page();assert.equal(p.labels,'Now Playing, Liked Songs, Playlists, Up Next, Settings',`${style}: Home layout`);assert.equal(p.highlighted,'Liked Songs','Home opens on Liked Songs');
     await click();p=await page();assert.equal(p.title,'Liked Songs','one press opens Liked Songs');assert.equal(p.depth,2,'directly under Home');
     await menu();p=await page();assert.equal(p.title,'turnbit');assert.equal(p.highlighted,'Liked Songs','back lands on Liked Songs');
     await js(`nav.current.selected=nav.current.rows.findIndex(r=>r.action==='playlists');drawNavigation();`);await click();p=await page();assert.equal(p.title,'Playlists','one press opens Playlists');assert.equal(p.depth,2);
@@ -21,7 +21,7 @@ app.whenReady().then(async()=>{try{
   }
   // Browsing a list adds Last Song List, above Settings.
   await js(`nav.reset(root());showLibrary('songs');`);await wait(300);await js(`nav.goHome();drawNavigation();`);await wait(100);
-  assert.equal((await page()).labels,'Now Playing, Last Song List, Liked Songs, Playlists, Settings','Last Song List sits above Liked Songs');
+  assert.equal((await page()).labels,'Now Playing, Last Song List, Liked Songs, Playlists, Up Next, Settings','Last Song List sits above Liked Songs');
   // Center press from Now Playing returns to the playing list, directly under Home.
   await js(`nav.current.selected=nav.current.rows.findIndex(r=>r.action==='songs');drawNavigation();`);await click();await click();
   assert.equal((await page()).kind,'now','choosing a song opens Now Playing');await js(`nav.musicPath=null;nav.browsingPath=null;`);await click();

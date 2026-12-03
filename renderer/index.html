@@ -318,6 +318,20 @@
       </article>
       <div id="radialStatus" role="status"></div>
     </section>
+    <aside id="queuePanel" aria-label="Queue" data-open="false" inert>
+      <header>
+        <span class="queue-panel-icon" aria-hidden="true"></span>
+        <h2>Up Next</h2>
+        <button
+          id="queuePanelClose"
+          type="button"
+          aria-label="Turn off Queue Mode"
+        >
+          ×
+        </button>
+      </header>
+      <ol id="queuePanelList"></ol>
+    </aside>
     <dialog id="settings">
       <form id="connectionForm">
         <div class="dialoghead">

@@ -94,6 +94,9 @@ class RadialCarousel {
       }
       node.title = [row.label, row.detail].filter(Boolean).join(' — ');
       node.classList.toggle('radial-control', !!row.control);
+      // Styles mark song rows in Queue Mode and the songs you queued in Up Next.
+      node.dataset.action = row.action || '';
+      node.toggleAttribute('data-added', !!row.added);
       const label = node.firstChild;
       const key = (row.icon ? row.icon + ':' : '') + row.label;
       if (label.dataset.text !== key) {

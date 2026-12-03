@@ -386,6 +386,8 @@ class SpotifyClient {
     const paging = `limit=50&offset=${offset}`;
     if (kind === 'playlists') return this.api(`/me/playlists?${paging}`);
     if (kind === 'songs') return this.api(`/me/tracks?${paging}`);
+    // The queue is one short list (the current item, then what follows), not pages.
+    if (kind === 'queue') return this.api('/me/player/queue');
     if (
       kind === 'playlist' &&
       typeof id === 'string' &&
@@ -402,7 +404,18 @@ class SpotifyClient {
       return this.toggleMode(command);
     if (command === 'play-item') return this.playItem(value);
     if (command === 'device') return this.chooseDevice(value);
+    if (command === 'queue') return this.addToQueue(value);
     return this.transport(command, value);
+  }
+  async addToQueue({ uri } = {}) {
+    if (!/^spotify:(track|episode):[a-zA-Z0-9]{22}$/.test(uri || ''))
+      throw new Error(
+        'Only Spotify songs and episodes can be added to the queue.',
+      );
+    await this.api(`/me/player/queue?${new URLSearchParams({ uri })}`, {
+      method: 'POST',
+    });
+    // No message: Queue Mode shows the song flying into its badge instead.
   }
   async toggleLike() {
     const state =

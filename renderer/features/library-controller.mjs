@@ -21,6 +21,11 @@ export function createLibraryController({
   createCache,
 }) {
   const likedSongs = createCache();
+  // Songs added to the queue from turnbit, oldest first. Spotify's queue does not
+  // say who added what, but it plays these before continuing on its own, so Up
+  // Next can mark them. One entry leaves when its song starts playing.
+  let queuedByUser = [],
+    lastTrackId = null;
   let lastLiked = null,
     lastSongListPage = null,
     pendingSkipFollow = null;
@@ -35,7 +40,13 @@ export function createLibraryController({
         ],
         nextOffset: null,
       };
-    const indexes = playlist?.demoIndexes || demos.map((_, i) => i);
+    // Demo Up Next: the current song, then the rest of the demo queue in play order.
+    const { demoQueue, index } = getState();
+    const start = Math.max(0, demoQueue.indexOf(index));
+    const indexes =
+      kind === 'queue'
+        ? [...demoQueue.slice(start), ...demoQueue.slice(0, start)]
+        : playlist?.demoIndexes || demos.map((_, i) => i);
     return {
       items: indexes.map((i) => ({
         kind: 'track',
@@ -65,8 +76,40 @@ export function createLibraryController({
       control: true,
     };
   }
+  // Up Next: the playing song, then what you added, then what Spotify adds on its
+  // own. Rows only show; Spotify plays its queue in order.
+  function queueRows(items) {
+    const mine = [...queuedByUser];
+    const header = (label) => ({
+      label,
+      action: 'queue-header',
+      control: true,
+      disabled: true,
+    });
+    const rows = [];
+    let spotifyHeader = false;
+    items.forEach((entry, i) => {
+      const track = entry.track;
+      const at = i > 0 ? mine.indexOf(track?.id) : -1;
+      if (at >= 0) mine.splice(at, 1);
+      const added = at >= 0;
+      if (i > 0 && !added && !spotifyHeader) {
+        rows.push(header('From Spotify'));
+        spotifyHeader = true;
+      }
+      rows.push({
+        label: track?.title || 'Unavailable item',
+        action: 'queue-item',
+        track,
+        added,
+        detail: track?.artists?.join(', ') || '',
+      });
+    });
+    return rows;
+  }
   function libraryRows(page, items, offset) {
     const { demo } = getState();
+    if (page.libraryKind === 'queue') return queueRows(items);
     return items.map((entry, i) => {
       if (page.libraryKind === 'playlists') {
         const playlist = playlistReference(entry);
@@ -306,7 +349,9 @@ export function createLibraryController({
 
     const page = push({
       title:
-        playlist?.name || (kind === 'playlists' ? 'Playlists' : 'Liked Songs'),
+        playlist?.name ||
+        { playlists: 'Playlists', queue: 'Up Next' }[kind] ||
+        'Liked Songs',
       libraryKind: kind,
       playlist,
       rows: playlist
@@ -315,9 +360,11 @@ export function createLibraryController({
       hint:
         kind === 'playlists'
           ? 'Select a playlist to see its songs'
-          : demo
-            ? 'Demo songs · press to play'
-            : 'Press to play · MENU goes back',
+          : kind === 'queue'
+            ? 'Playing now, then what Spotify plays next'
+            : demo
+              ? 'Demo songs · press to play'
+              : 'Press to play · MENU goes back',
     });
     nav.rememberMusic();
     rememberSongList(page);
@@ -346,8 +393,18 @@ export function createLibraryController({
         until: Date.now() + 20000,
       };
     },
+    noteQueued(id) {
+      if (id) queuedByUser.push(id);
+    },
+    queueRows,
     acceptPlayback(state) {
       const { demo } = getState();
+      const id = state?.track?.id;
+      if (!demo && id && id !== lastTrackId) {
+        lastTrackId = id;
+        const at = queuedByUser.indexOf(id);
+        if (at >= 0) queuedByUser.splice(at, 1);
+      }
       if (
         !demo &&
         state?.track?.id &&
@@ -365,6 +422,8 @@ export function createLibraryController({
       }
     },
     clear() {
+      queuedByUser = [];
+      lastTrackId = null;
       likedSongs.clear();
       lastLiked = null;
       lastSongListPage = null;
