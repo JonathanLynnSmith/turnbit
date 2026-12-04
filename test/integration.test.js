@@ -60,7 +60,8 @@ test('loopback bridge forwards validated commands and rejects malformed or websi
 });
 test('Ulanzi plugin maps transport keys and uses dial release for selection',async()=>{
   const dir=path.join(__dirname,'../ulanzi-plugin/com.turnbit.spotify.ulanziPlugin');
-  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.Type,'JavaScript');assert.equal(manifest.Actions.length,13);
+  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.Type,'JavaScript');
+  const queueModeActions=manifest.Actions.filter(action=>action.UUID===`${manifest.UUID}.queue-mode`);assert.equal(queueModeActions.length,1);
   for(const action of manifest.Actions){assert.ok(fs.existsSync(path.join(dir,action.Icon)));assert.ok(action.UUID.startsWith(manifest.UUID+'.'));assert.deepEqual(action.Devices,['Dial']);}
   const handlers={},events=[];let connected;
   const ud={connect:id=>{connected=id;},websocket:{readyState:1}};
@@ -73,6 +74,9 @@ test('Ulanzi plugin maps transport keys and uses dial release for selection',asy
   handlers.onDialDown();handlers.onDialUp();await new Promise(resolve=>setImmediate(resolve));assert.equal(events[5].command,'center-down');assert.equal(events[6].command,'center-up');assert.equal(events[7].command,'center-click');
   for(const command of ['like','shuffle','repeat','pin']){handlers.onKeyDown({uuid:manifest.UUID+'.'+command});handlers.onRun({uuid:manifest.UUID+'.'+command});handlers.onKeyUp({uuid:manifest.UUID+'.'+command});}
   await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(events.slice(8).map(e=>e.command),['like','touch','shuffle','touch','repeat','touch','pin']);
+  const queueEventsStart=events.length;
+  handlers.onKeyDown({uuid:queueModeActions[0].UUID});handlers.onRun({uuid:queueModeActions[0].UUID});handlers.onKeyUp({uuid:queueModeActions[0].UUID});
+  await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(events.slice(queueEventsStart).map(e=>e.command),['touch','queue-mode']);
 });
 test('idle Now Playing keeps its screen until explicit navigation and remembers the music source',()=>{
   const {WheelNavigation,IdleNowPlaying}=require('../renderer/navigation');let now=0;
