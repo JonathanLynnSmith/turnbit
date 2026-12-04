@@ -171,8 +171,14 @@ For more, see [How turnbit works](docs/how-it-works.md), including how to log ev
 | `npm run package` | Build the standalone app without an installer |
 | `npm run demo:gif` | Rebuild the README GIF from a scripted demo-mode run |
 
-Tests simulate Spotify and the dial and use their own sessions and ports, so they can run while
-turnbit is open. See [Architecture](docs/architecture.md) for how the code is organised, and
+CI runs `npm run check` and `npm run smoke` as separate automated checks. Both are offline: the smoke
+test runs the real app in demo mode with a simulated dial, so neither Spotify credentials nor a
+physical dial is needed. The live release checks—Spotify playback and a physical Ulanzi D100H on
+Windows and macOS—are a separate, opt-in tier; record unavailable checks as **not run**, not as a
+failure of the offline checks.
+
+Other harnesses simulate Spotify and the dial and use their own sessions and ports, so they can run
+while turnbit is open. See [Architecture](docs/architecture.md) for how the code is organised, and
 [Visual system](docs/visual-system.md) for shared styling rules and visual checks.
 
 The iPod and Zune interfaces are archived on

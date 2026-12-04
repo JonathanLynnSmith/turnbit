@@ -168,8 +168,12 @@ unrelated preference data are retained. The retired screen markup and input bind
   current page and renderer errors. No real Spotify account or device is used.
 
 - `npm run check`: ESLint (including dependency rules), the formatting check, and
-  unit/contract tests. CI runs this on every push and pull request
+  unit/contract tests. CI runs this on pushes to `main` and on every pull request
   (`.github/workflows/check.yml`). `npm run format` applies the formatting.
+- `npm run smoke`: CI runs this as a separate check on pushes to `main` and on every
+  pull request.
+  It exercises the real app in offline demo mode with a simulated dial; no Spotify
+  account, credentials, Ulanzi Studio, or physical dial are needed.
 - `npm run test:harnesses`: smoke plus every offline `scripts/verify-*.js` harness in
   turn, with a pass/fail summary. `verify-studio.js` is excluded because it needs a
   running Ulanzi Studio. Harnesses require `scripts/harness-env.js` first so a covered
@@ -183,8 +187,10 @@ unrelated preference data are retained. The retired screen markup and input bind
 - Focused `scripts/verify-*.js` harnesses cover settings, recovery, quiet play,
   selection-follow behavior, pagination, visibility, and gestures.
 
-Before release, manually verify live Spotify and physical Ulanzi controls on both
-macOS and Windows: connect/reconnect, preferred-device recovery, idle Play, library
+Live Spotify and physical Ulanzi checks are a separate, opt-in release tier, not a
+prerequisite for the automated CI checks. When run, verify the controls on both macOS
+and Windows: connect/reconnect, preferred-device recovery, idle Play, library
 paging/selection, transport holds, volume, quiet wake, and switching Widget/Window
-Mode while music continues. Automated checks do not replace this platform/hardware
-pass. No framework, monorepo, or dependency injection container is required.
+Mode while music continues. Record unavailable checks as “not run.” Automated checks
+do not replace this platform/hardware pass. No framework, monorepo, or dependency
+injection container is required.
