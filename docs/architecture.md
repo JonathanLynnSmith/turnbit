@@ -134,8 +134,9 @@ coalesces volume/seek writes. The native window reports idle state, and the view
 reports whether Play should open Now Playing. Demo input and navigation gestures
 remain frontend behavior. Feedback events do not execute the command again.
 
-A visible Play press can open Now Playing without toggling. A quiet Play press
-acts without waking the interface. If no view is available, playback still works.
+When **Play Opens Now Playing** is enabled, a visible Play press opens Now Playing
+and still toggles playback. A quiet Play press acts without waking the interface.
+If no view is available, playback still works.
 The tray and pointer/keyboard client also use the same application playback service.
 
 ## Existing interfaces

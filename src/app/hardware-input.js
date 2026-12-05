@@ -114,7 +114,9 @@ function createHardwareInput({
         !quiet()
       ) {
         context.openPlayerOnToggle = false;
-        return forward({ type: 'open-player' });
+        // Opening the player is presentation feedback, not a replacement for
+        // the media command. Continue below and execute the toggle once.
+        forward({ type: 'open-player' });
       }
       if (command === 'volume-up' || command === 'volume-down') {
         const current =

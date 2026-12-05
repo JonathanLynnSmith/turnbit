@@ -775,10 +775,10 @@ async function command(cmd, value) {
     nowPlayingAuto() &&
     (nav.current.kind !== 'now' || $('#settings').open)
   ) {
-    // From any menu/form, the first Play press only opens the player.
+    // Reveal Now Playing without consuming the Play/Pause command or losing
+    // the Browse selection when the user returns.
     if ($('#settings').open) $('#settings').close();
-    showNow();
-    return true;
+    showNow({ preserveBrowseSelection: true });
   }
   if (['next', 'previous', 'play-item', 'device'].includes(cmd)) {
     transportHold.cancel();
@@ -897,11 +897,12 @@ function menuBack() {
     $('#settings').close();
     return;
   }
-  const fromNow = nav.current.kind === 'now';
+  const nowPage = nav.current;
+  const fromNow = nowPage.kind === 'now';
   nav.back();
   drawNavigation();
   message();
-  if (fromNow) selectPlayingSong();
+  if (fromNow && !nowPage.preserveBrowseSelection) selectPlayingSong();
 }
 function dialogControls() {
   return [
@@ -957,9 +958,14 @@ function push(page) {
   drawNavigation();
   return result;
 }
-function showNow() {
+function showNow({ preserveBrowseSelection = false } = {}) {
   if (backdropActive()) dismissDialOverlay();
-  if (nav.current.kind !== 'now') push({ title: 'Now Playing', kind: 'now' });
+  if (nav.current.kind !== 'now')
+    push({
+      title: 'Now Playing',
+      kind: 'now',
+      preserveBrowseSelection,
+    });
   render();
 }
 function returnToSongList() {
@@ -1507,7 +1513,7 @@ function handleHardwareEvent(event) {
   if (event.type === 'open-player') {
     noteActivity();
     if ($('#settings').open) $('#settings').close();
-    showNow();
+    showNow({ preserveBrowseSelection: true });
     return;
   }
   if (event.handled) {
@@ -1647,6 +1653,11 @@ document.addEventListener('keydown', (e) => {
     ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
   )
     return;
+  if (e.key === ' ' && e.target.closest('#radialLabels .radial-label')) {
+    e.preventDefault();
+    if (!e.repeat) command('toggle');
+    return;
+  }
   if (e.target.closest('button') && [' ', 'Enter'].includes(e.key)) return;
   if (
     [

@@ -91,10 +91,12 @@ test('hardware playback executes with no renderer while navigation remains an in
   assert.deepEqual(f.commands,[{name:'next',value:undefined}]);
   assert.equal(f.events[0].handled,true);assert.equal(f.events.at(-1).type,'dial');
   f.input.setContext({demo:false,openPlayerOnToggle:true});
-  f.input.handle({type:'command',command:'toggle'});
-  assert.equal(f.events.at(-1).type,'open-player');
   await f.input.handle({type:'command',command:'toggle'});
-  assert.equal(f.commands.at(-1).name,'toggle');
+  assert.equal(f.events.some(event=>event.type==='open-player'),true);
+  assert.equal(f.commands.at(-1).name,'toggle','opening the player must not consume Play');
+  await f.input.handle({type:'command',command:'toggle'});
+  assert.equal(f.commands.filter(command=>command.name==='toggle').length,2);
+  assert.equal(f.events.filter(event=>event.type==='open-player').length,1);
 });
 
 test('quiet hardware playback keeps the view asleep and coalesces rapid volume and hold scrubs', async t => {
