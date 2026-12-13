@@ -262,7 +262,7 @@ body[data-window-mode=true][data-interface=radial] .window-handle{display:none}
 
 /* Two window views share the frame. The player leaves before browsing takes focus. */
 @property --artwork-color{syntax:'<color>';inherits:true;initial-value:#191414}
-#radialBackdrop{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--tb-canvas);color:var(--tb-text);font-family:var(--tb-font-ui);transition:--artwork-color .5s ease}
+#radialBackdrop{position:fixed;inset:0;z-index:0;overflow:clip;background:var(--tb-canvas);color:var(--tb-text);font-family:var(--tb-font-ui);transition:--artwork-color .5s ease}
 #radialBackdropArt{position:absolute;inset:0;background:none;opacity:1;pointer-events:none;transition:opacity .28s ease}
 #radialBackdrop[data-has-artwork=false] #radialBackdropArt{opacity:0}
 .radial-backdrop-scrim{position:absolute;inset:0;background:linear-gradient(145deg,color-mix(in srgb,var(--tb-canvas) 15%,transparent),color-mix(in srgb,var(--tb-canvas) 70%,transparent) 65%,color-mix(in srgb,var(--tb-canvas) 93%,transparent));pointer-events:none}
