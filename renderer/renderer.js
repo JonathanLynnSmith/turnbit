@@ -1682,8 +1682,14 @@ document.addEventListener('keydown', (e) => {
     !e.altKey
   )
     command('queue-mode');
-  if (e.key === 'ArrowUp') rotate(-1);
-  if (e.key === 'ArrowDown') rotate(1);
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    const hadMenuFocus = e.target.closest('#radialLabels .radial-label');
+    rotate(e.key === 'ArrowUp' ? -1 : 1);
+    if (hadMenuFocus)
+      $('#radialLabels .radial-label[aria-selected="true"]')?.focus({
+        preventScroll: true,
+      });
+  }
   if (e.key === 'ArrowLeft')
     e.shiftKey
       ? seek(currentProgress() - INPUT_STEPS.seekMs)
