@@ -503,11 +503,12 @@ export function createRadialView({
     if (!backdropActive()) return false;
     cancelMenuRewind();
     const opened = dialOverlay.show();
-    if (nav.current.kind === 'now') {
+    const nowPage = nav.current;
+    if (nowPage.kind === 'now') {
       nav.dismissIdle();
       if (nav.current.kind === 'now') nav.back();
       // Like pressing from the widget's Now Playing, land on the song that is playing now.
-      selectPlayingSong();
+      if (!nowPage.preserveBrowseSelection) selectPlayingSong();
     }
     syncDialOverlay();
     return opened;

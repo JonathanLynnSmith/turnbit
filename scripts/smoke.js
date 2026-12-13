@@ -141,6 +141,48 @@ async function main() {
     `nav.current.libraryKind==='songs' && nav.current.rows.some(row=>row.action==='song')`,
     'Liked Songs loads',
   );
+  // Play/Pause in Browse changes playback and can reveal Now Playing without
+  // changing the saved library page or its highlighted row.
+  await run(`savePreferences({nowPlayingBackdrop:false,nowPlayingOpens:'auto'});nav.current.selected=nav.current.rows.findIndex(row=>row.action==='song'&&row.demoIndex===2);playing=false;drawNavigation();`);
+  await run(`$('#radialLabels .radial-label[aria-selected="true"]').focus();`);
+  await expect(
+    `document.activeElement.matches('#radialLabels .radial-label[aria-selected="true"]')`,
+    'the selected Browse row receives keyboard focus',
+  );
+  win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Space' });
+  win.webContents.sendInputEvent({ type: 'char', keyCode: ' ' });
+  win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Space' });
+  await expect(
+    `nav.current.kind==='now' && playing && index===0`,
+    'Space on a focused Browse row toggles the current track and opens Now Playing',
+  );
+  await command('menu-down');
+  await command('menu-up');
+  await expect(
+    `nav.current.libraryKind==='songs' && nav.current.rows[nav.current.selected]?.demoIndex===2`,
+    'returning from Now Playing preserves the Browse selection',
+  );
+  await command('toggle');
+  await expect(`nav.current.kind==='now' && !playing`, 'hardware Pause works while browsing');
+  await command('menu-down');
+  await command('menu-up');
+  await expect(
+    `nav.current.libraryKind==='songs' && nav.current.rows[nav.current.selected]?.demoIndex===2`,
+    'hardware Play/Pause also preserves the Browse selection',
+  );
+  await run(`hardwareEvent({type:'open-player'});`);
+  await run(`command('toggle');`);
+  await expect(
+    `nav.current.kind==='now' && playing`,
+    'main-process open-player feedback does not consume Play',
+  );
+  await command('menu-down');
+  await command('menu-up');
+  await expect(
+    `nav.current.libraryKind==='songs' && nav.current.rows[nav.current.selected]?.demoIndex===2`,
+    'main-process open-player feedback preserves the Browse selection',
+  );
+  await run(`savePreferences({nowPlayingBackdrop:true});drawNavigation();`);
   await choose(`row.action==='song' && row.demoIndex===1`);
   await expect(
     `nav.current.kind==='now' && playing && document.querySelector('#radialTitle').textContent==='A Little Further'`,
