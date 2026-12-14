@@ -7,10 +7,10 @@ Album artwork and song information lead; interface decoration stays secondary.
 
 ## Source and ownership
 
-`renderer/tokens.css` loads before `styles.css`, `radial.css`, and `polish.css`.
-It owns shared values. Base elements and the connection dialog live in
-`styles.css`; player and browser geometry live in `radial.css`; desktop feedback
-and compact widget adjustments live in `polish.css`.
+`renderer/tokens.css` loads before `styles.css` and `radial.css`. It owns shared
+values. Base elements and the connection dialog live in `styles.css`; player,
+browser, radial interaction, widget controls, and responsive presentation styles
+live together in `radial.css`.
 
 Use an existing token before introducing a literal. Keep one-off geometry,
 responsive clamps, carousel offsets, and progress percentages with their feature.
@@ -79,6 +79,9 @@ Effects have specific jobs:
 - Glass is an explicit Menu Background style, not a general surface
   style. Reduced Transparency replaces it with a solid surface. Cover Color uses
   a flat sampled tint. Play, notices, and the fallback sleeve remain solid.
+- In the widget, Reduced Transparency gives the radial content a solid surface
+  backing and hides the haze; it does not change the user's chosen text or accent
+  colors.
 
 ## Icons and motion
 
@@ -101,6 +104,37 @@ song change; do not add idle movement for decoration. Reduced Motion removes
 spatial movement and repeating animation while retaining brief color/opacity
 feedback. Playing bars hold still. Pause Animations When Idle still pauses idle effects.
 
+## Radial presentation
+
+The widget's navigation remains an open, reversed half-oval carousel spanning the
+available height. Its horizontal bow and vertical path use independent radii, with
+the selected row held at the vertical center. Keep the native surface transparent:
+the mirrored path, quiet smoke, and album artwork establish the composition
+without a drawn wheel, wedges, or extra panels. Text alignment follows the docked
+edge; selection is immediate through weight, while position and opacity follow the
+carousel without changing weight mid-motion. Artwork is framed with a fine edge
+and diffuse elevation, while a restrained sampled-color wash stays secondary to
+the intact cover.
+
+The broad smoky backdrop protects the labels and feathers past them; its color and
+opacity remain user-controlled and left/right placement mirrors. Keep the radial
+player's thin range tracks reset from inherited styling. Short directional entry
+and artwork transitions should respect Reduced Motion. The Window presentation is
+based on 1440×880 side-by-side or 720×1000 stacked, and scales the player and menu
+together up to 3×. Split View retains two usable columns and falls back to Overlay
+below its 960px design-width threshold. At normal scale, keep text at least 12px
+(11.5px for small tracked capitals) and controls at least 24px, including when Split
+View scales the player to 82%.
+
+Widget move/resize handles stay quiet at rest and reveal supporting detail on
+hover or keyboard focus. Drag the Turnbit handle at the top to move the widget;
+drag Resize at the bottom to resize proportionally. Escape cancels an active
+gesture, and completed placement is saved locally. Changing Size & Position
+returns to the requested docked layout; startup restores saved placement only
+when its layout settings match, with display bounds checked. Window Mode uses the
+native frame instead. These controls should not compete with Now Playing or menu
+content.
+
 ## Review and checks
 
 `scripts/verify-visual-system.js` checks shared type/surface/spacing behavior,
@@ -113,6 +147,7 @@ and version strings. Optional `TURNBIT_REVIEW_ART` points at a local album image
 for the artwork pass; the image stays in ignored `artifacts/` and is not shipped.
 These are rendering checks, not live Spotify playback or physical-dial tests.
 
-Also run `npm run check`, `npm run smoke`, `npm run test:desktop`, and
-`scripts/verify-polish.js` when shared styles change. Inspect the screenshots;
-passing assertions alone do not establish visual quality.
+For shared-style changes, run `scripts/verify-visual-system.js`,
+`scripts/verify-polish.js`, and `scripts/verify-layout.js`, then `npm run check`
+and `npm run smoke`. Inspect representative screenshots and computed styles in
+the same demo states; passing assertions alone do not establish visual parity.
