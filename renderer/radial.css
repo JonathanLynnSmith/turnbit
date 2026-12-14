@@ -1,5 +1,5 @@
 #radial{display:none}
-body[data-interface=radial]{padding:0;background:transparent!important;color:var(--tb-ink)}
+body[data-interface=radial]{padding:0;background:transparent!important;color:var(--tb-ink);--ease-out:var(--tb-ease);-webkit-font-smoothing:antialiased}
 body[data-interface=radial] #radial{display:block;position:relative;z-index:1;width:min(520px,calc(100% - 80px));height:100%;overflow:visible;font-family:var(--tb-font-display);font-weight:300;user-select:none}
 #radialLabels{position:absolute;left:0;right:0;top:50%;height:100%;transform:translateY(-50%);overflow:visible}
 .radial-label{position:absolute;width:350px;max-width:calc(100% - 115px);padding:9px 2px;background:none;border:0;border-radius:0;color:var(--tb-text);text-align:left;font:300 25px/1.3 var(--tb-font-display);letter-spacing:.2px;transform-origin:left center;cursor:pointer;box-shadow:none;will-change:transform,opacity;white-space:nowrap;text-shadow:var(--tb-text-protection)}
@@ -34,9 +34,15 @@ body[data-edge=left] .radial-art{margin-left:auto}
 :is(#radialTitle,.radial-title){font:var(--tb-weight-regular) var(--tb-type-title)/1.2 var(--tb-font-display);letter-spacing:-.4px;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 :is(#radialArtist,.radial-artist){font-size:var(--tb-type-body);font-weight:400;color:var(--tb-text-secondary);margin:0 0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#radialAlbum,.radial-album){font-size:11px;font-weight:400;letter-spacing:.6px;color:var(--tb-text-muted);margin:0 0 23px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#radial :is(#radialTitle,.radial-title){font-weight:500;letter-spacing:-.65px;line-height:1.22}
+#radial :is(#radialArtist,.radial-artist){line-height:1.5}
+#radial :is(#radialAlbum,.radial-album){letter-spacing:.15px;line-height:1.5}
 :is(#radialNow,.radial-now-snapshot) input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:18px;padding:0;margin:0;background:transparent;cursor:pointer;accent-color:#e1f5ed}
 :is(#radialNow,.radial-now-snapshot) input[type=range]::-webkit-slider-runnable-track{height:2px;border:0;border-radius:2px;background:linear-gradient(to right,#d8f5e9 var(--fill),#d8f5e933 var(--fill));box-shadow:0 1px 5px #0005}
 :is(#radialNow,.radial-now-snapshot) input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:7px;height:7px;border:0;border-radius:50%;margin-top:-2.5px;background:#f0fff8;box-shadow:0 0 9px #e5fff04d}
+#radial input[type=range]{touch-action:none}
+#radial :is(#radialNow,.radial-now-snapshot) input[type=range]{height:24px}
+#radial :is(#radialNow,.radial-now-snapshot) input[type=range]::-webkit-slider-thumb{width:9px;height:9px;margin-top:-3.5px;box-shadow:0 1px 4px #0005;transition:box-shadow var(--tb-duration-feedback) ease}
 .radial-timeline>div{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--tb-text-secondary);margin-top:3px}
 .radial-volume{display:flex;align-items:center;gap:13px;margin-top:21px;font-size:10px;letter-spacing:.5px;color:var(--tb-text-secondary)}
 .radial-volume input{min-width:0;flex:1}.radial-volume output{min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
@@ -111,6 +117,17 @@ body[data-edge=right] :is(#radialNow,.radial-now-snapshot) .radial-art{margin-le
 :is(#radialNow,.radial-now-snapshot){width:min(418px,calc(100% - 102px))}
 :is(#radialNow,.radial-now-snapshot) .radial-art{width:min(244px,78%)}
 @media(max-height:580px){:is(#radialNow,.radial-now-snapshot) .radial-art{width:145px}}
+@media(max-height:600px){
+  #radial :is(#radialNow,.radial-now-snapshot) .radial-art{width:clamp(70px,24vh,145px);margin-bottom:14px}
+  #radial :is(#radialTitle,.radial-title){font-size:var(--tb-type-menu-compact);margin-bottom:5px}
+  #radial :is(#radialAlbum,.radial-album){margin-bottom:10px}
+  #radial .radial-volume{margin-top:10px}
+}
+@media(max-height:420px){
+  #radial :is(#radialNow,.radial-now-snapshot) .radial-art{width:64px;margin-bottom:8px}
+  #radial :is(#radialAlbum,.radial-album){display:none}
+  #radial .playback-indicators{margin-top:6px;margin-bottom:2px}
+}
 
 .radial-now-snapshot{pointer-events:none!important;z-index:2}
 
@@ -126,6 +143,7 @@ body[data-edge=right] :is(#radialNow,.radial-now-snapshot) .radial-art{margin-le
 .radial-mini .mini-progress i{display:block;width:100%;height:100%;border-radius:inherit;background:#d8f5e9;transform-origin:left center;transition:transform .25s linear;will-change:transform}
 .radial-mini .mini-times{display:flex;align-items:center;flex:none;color:var(--tb-text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums}
 .radial-mini .mini-times b{font-size:9px;line-height:1;font-weight:400;letter-spacing:.15px}.radial-mini .mini-times b:first-child{color:#dfede6}.radial-mini .mini-times b:last-child{color:#a9bfb5}
+#radial .radial-mini .mini-times b{font-size:10px;letter-spacing:.1px}
 .radial-mini .mini-times b+b::before{content:' / ';white-space:pre;color:#a8c3b6}
 body[data-align=left] .radial-mini .mini-info{right:auto;left:0}
 @keyframes mini-reveal{from{opacity:0}to{opacity:1}}
@@ -247,6 +265,20 @@ body[data-back-hold=true] #radial .radial-label.radial-control[aria-selected=tru
 /* Hover to Go Back: the accent ring fills while the hold counts down. */
 body[data-back-hold=true] #radial .radial-label.radial-control :is(.row-icon-back,.row-icon-now,.row-icon-more){background:conic-gradient(var(--tb-accent) calc(var(--back-hold,0)*1turn),color-mix(in srgb,var(--tb-accent) 28%,transparent) 0)}
 
+/* Label finish follows selection/color rules: its small-text opacity intentionally wins at equal specificity. */
+#radial .radial-label{font-family:var(--tb-font-ui);font-size:var(--tb-type-menu);font-weight:var(--tb-weight-regular);line-height:1.35;letter-spacing:-.35px;text-shadow:var(--tb-text-protection);transition:color var(--tb-duration-feedback) ease,filter var(--tb-duration-feedback) ease;touch-action:manipulation}
+#radial .radial-label[aria-selected=true]{font-weight:var(--tb-weight-selected)}
+/* Keep the clipping box clear of glyph edges and the desktop-protection shadow. */
+#radial .radial-label:not(.has-mini)>span{padding:6px 12px;margin:-6px -12px}
+#radial .radial-label>small{font-size:11px;line-height:1.6;letter-spacing:.35px;opacity:.72}
+#radial .radial-label:hover:not(:disabled){filter:brightness(1.14)}
+#radial .radial-label:active:not(:disabled){filter:brightness(.85)}
+#radial .radial-label:focus-visible{outline:1px solid color-mix(in srgb,var(--tb-text) 65%,transparent);outline-offset:6px;border-radius:5px;text-decoration:none}
+#radial .radial-label.radial-control>span{font-size:11px;letter-spacing:1.7px}
+
+/* Keep compact type after the label base so it wins below 600px. */
+@media(max-height:600px){#radial .radial-label{font-size:var(--tb-type-menu-compact)}}
+
 /* The artwork remains intact in its cover frame. A sampled color supplies the ambient light. */
 #radialGlow{position:absolute;inset:-12%;background:var(--artwork-color,#191414);opacity:0;pointer-events:none;transition:opacity .5s ease;-webkit-mask-image:var(--glow-mask);mask-image:var(--glow-mask)}
 #radialBackdrop{--glow-mask:radial-gradient(ellipse 50% 44% at 32% 50%,#000,#000e 16%,#000a 34%,#0005 54%,#0002 72%,transparent 88%)}
@@ -256,9 +288,24 @@ body[data-edge=right] #radialBackdrop{--glow-mask:radial-gradient(ellipse 50% 44
 /* Backdrop behind the turnbit menu: one smooth alpha field drawn by updateSmokeShape(), mirrored when docked right. */
 #radialHaze{position:absolute;top:0;left:0;width:100vw;height:100%;pointer-events:none}
 body[data-edge=right] #radialHaze{left:auto;right:0;transform:scaleX(-1)}
+@media(prefers-reduced-transparency:reduce){body[data-interface=radial] #radial{background:var(--tb-surface);border-radius:var(--tb-radius-dialog)}#radialHaze{display:none}}
 
 /* The native frame owns window movement and resizing in Window Mode. */
 body[data-window-mode=true][data-interface=radial] .window-handle{display:none}
+/* Widget window movement and proportional resize handles. */
+.window-handle{display:none}
+body[data-interface=radial] .window-handle{display:block;position:absolute;z-index:5;left:32px;min-height:36px;padding:8px 10px;border:1px solid transparent;border-radius:var(--tb-radius-cover);background:transparent;color:var(--tb-text);font:500 11px/1.4 var(--tb-font-ui);letter-spacing:.5px;opacity:.38;touch-action:none;transition:opacity var(--tb-duration-feedback) ease,background var(--tb-duration-feedback) ease,border-color var(--tb-duration-feedback) ease}
+#windowMove{top:16px;cursor:grab}
+#windowResize{bottom:16px;cursor:nwse-resize}
+.window-handle span{opacity:0;transition:opacity var(--tb-duration-feedback) ease;font-weight:400}
+body[data-interface=radial] .window-handle:hover,
+body[data-interface=radial] .window-handle:focus-visible,
+body[data-window-gesture] .window-handle{opacity:1;background:var(--tb-surface);border-color:var(--tb-border)}
+.window-handle:hover span,.window-handle:focus-visible span{opacity:.7}
+body[data-window-gesture=move] #windowMove{cursor:grabbing}
+body[data-interface=radial][data-edge=right] .window-handle{left:auto;right:32px}
+body[data-interface=radial][data-edge=right] #windowResize{cursor:nesw-resize}
+@media(prefers-reduced-motion:reduce){body[data-interface=radial] .window-handle,.window-handle span{transition:opacity var(--tb-duration-feedback) ease,background var(--tb-duration-feedback) ease,border-color var(--tb-duration-feedback) ease}}
 
 /* Two window views share the frame. The player leaves before browsing takes focus. */
 @property --artwork-color{syntax:'<color>';inherits:true;initial-value:#191414}
@@ -587,106 +634,3 @@ body[data-align='right'] #radial .radial-label:is([data-action='song'],[data-add
 @media (prefers-reduced-motion: reduce){#queuePanel,#queuePanel[data-open='true'],#radialBackdrop{transition:none}.queue-song[data-current]::before,.queue-song.landed,.queue-song.landed::before,#radial .radial-label:is([data-action='song'],[data-added])::before{animation:none}}
 /* Read by screen readers only. */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* Radial interaction and widget window controls. Kept in their original cascade order. */
-/* Turnbit's floating surface: typography and feedback, without extra chrome. */
-body[data-interface=radial] {
-  --ease-out: var(--tb-ease);
-  -webkit-font-smoothing: antialiased;
-}
-#radial .radial-label {
-  font-family: var(--tb-font-ui);
-  font-size: var(--tb-type-menu);
-  font-weight: var(--tb-weight-regular);
-  line-height: 1.35;
-  letter-spacing: -.35px;
-  /* Only the short dark shadow protects labels over the desktop. Selection uses weight and position. */
-  text-shadow: var(--tb-text-protection);
-  transition: color var(--tb-duration-feedback) ease,filter var(--tb-duration-feedback) ease;
-  touch-action: manipulation;
-}
-#radial .radial-label[aria-selected=true] {font-weight:var(--tb-weight-selected)}
-/* Keep the clipping box clear of glyph edges and the desktop-protection shadow. */
-#radial .radial-label:not(.has-mini)>span {padding:6px 12px;margin:-6px -12px}
-#radial .radial-label>small {
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: .35px;
-  opacity: .72;
-}
-#radial .radial-label:hover:not(:disabled) {filter:brightness(1.14)}
-#radial .radial-label:active:not(:disabled) {filter:brightness(.85)}
-#radial .radial-label:focus-visible {
-  outline: 1px solid color-mix(in srgb,var(--tb-text) 65%,transparent);
-  outline-offset: 6px;
-  border-radius: 5px;
-  text-decoration: none;
-}
-#radial .radial-label.radial-control>span {font-size:11px;letter-spacing:1.7px}
-#radial .radial-mini .mini-cover {border-radius:var(--tb-radius-small)}
-#radial .radial-mini .mini-times b {font-size:10px;letter-spacing:.1px}
-#radial :is(#radialNow,.radial-now-snapshot) .radial-track,
-#radial :is(#radialNow,.radial-now-snapshot) .radial-timeline,
-#radial :is(#radialNow,.radial-now-snapshot) .radial-volume {
-  width:calc(100% - 28px);
-}
-#radial :is(#radialTitle,.radial-title) {font-weight:500;letter-spacing:-.65px;line-height:1.22}
-#radial :is(#radialArtist,.radial-artist) {line-height:1.5}
-#radial :is(#radialAlbum,.radial-album) {letter-spacing:.15px;line-height:1.5}
-#radial :is(#radialNow,.radial-now-snapshot) .radial-art {border-radius:var(--tb-radius-cover)}
-#radial input[type=range] {touch-action:none}
-#radial :is(#radialNow,.radial-now-snapshot) input[type=range] {height:24px}
-#radial :is(#radialNow,.radial-now-snapshot) input[type=range]::-webkit-slider-thumb {
-  width:9px;height:9px;margin-top:-3.5px;
-  box-shadow:0 1px 4px #0005;
-  transition:box-shadow var(--tb-duration-feedback) ease;
-}
-
-/* Widget window movement and proportional resize handles. */
-.window-handle {display:none}
-body[data-interface=radial] .window-handle {
-  display:block;position:absolute;z-index:5;left:32px;min-height:36px;
-  padding:8px 10px;border:1px solid transparent;border-radius:var(--tb-radius-cover);
-  background:transparent;color:var(--tb-text);font:500 11px/1.4 var(--tb-font-ui);
-  letter-spacing:.5px;opacity:.38;touch-action:none;
-  transition:opacity var(--tb-duration-feedback) ease,background var(--tb-duration-feedback) ease,border-color var(--tb-duration-feedback) ease;
-}
-#windowMove {top:16px;cursor:grab}
-#windowResize {bottom:16px;cursor:nwse-resize}
-.window-handle span {opacity:0;transition:opacity var(--tb-duration-feedback) ease;font-weight:400}
-body[data-interface=radial] .window-handle:hover,
-body[data-interface=radial] .window-handle:focus-visible,
-body[data-window-gesture] .window-handle {
-  opacity:1;background:var(--tb-surface);border-color:var(--tb-border);
-}
-.window-handle:hover span,.window-handle:focus-visible span {opacity:.7}
-body[data-window-gesture=move] #windowMove {cursor:grabbing}
-body[data-interface=radial][data-edge=right] .window-handle {left:auto;right:32px}
-body[data-interface=radial][data-edge=right] #windowResize {cursor:nesw-resize}
-
-/* Compact radial player. */
-@media(max-height:600px) {
-  #radial .radial-label {font-size:var(--tb-type-menu-compact)}
-  #radial :is(#radialNow,.radial-now-snapshot) .radial-art {width:clamp(70px,24vh,145px);margin-bottom:14px}
-  #radial :is(#radialTitle,.radial-title) {font-size:var(--tb-type-menu-compact);margin-bottom:5px}
-  #radial :is(#radialAlbum,.radial-album) {margin-bottom:10px}
-  #radial .radial-volume {margin-top:10px}
-}
-@media(max-height:420px) {
-  #radial :is(#radialNow,.radial-now-snapshot) .radial-art {width:64px;margin-bottom:8px}
-  #radial :is(#radialAlbum,.radial-album) {display:none}
-  #radial .playback-indicators {margin-top:6px;margin-bottom:2px}
-}
-
-/* Accessibility preferences retain brief feedback but suppress spatial/decorative motion. */
-@media(prefers-reduced-transparency:reduce) {
-  body[data-interface=radial] #radial {background:var(--tb-surface);border-radius:var(--tb-radius-dialog)}
-  #radialHaze {display:none}
-}
-@media(prefers-reduced-motion:reduce) {
-  /* Keep brief color/opacity feedback. The component styles already suppress
-     spatial movement, marquee scrolling, and repeating decorative animations. */
-  #radial .radial-label {transition:color var(--tb-duration-feedback) ease,filter var(--tb-duration-feedback) ease}
-  body[data-interface=radial] .window-handle,
-  .window-handle span {transition:opacity var(--tb-duration-feedback) ease,background var(--tb-duration-feedback) ease,border-color var(--tb-duration-feedback) ease}
-}

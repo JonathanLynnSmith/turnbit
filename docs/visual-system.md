@@ -79,6 +79,9 @@ Effects have specific jobs:
 - Glass is an explicit Menu Background style, not a general surface
   style. Reduced Transparency replaces it with a solid surface. Cover Color uses
   a flat sampled tint. Play, notices, and the fallback sleeve remain solid.
+- In the widget, Reduced Transparency gives the radial content a solid surface
+  backing and hides the haze; it does not change the user's chosen text or accent
+  colors.
 
 ## Icons and motion
 
@@ -124,8 +127,13 @@ below its 960px design-width threshold. At normal scale, keep text at least 12px
 View scales the player to 82%.
 
 Widget move/resize handles stay quiet at rest and reveal supporting detail on
-hover or keyboard focus. Window Mode uses the native frame instead. These controls
-should not compete with Now Playing or menu content.
+hover or keyboard focus. Drag the Turnbit handle at the top to move the widget;
+drag Resize at the bottom to resize proportionally. Escape cancels an active
+gesture, and completed placement is saved locally. Changing Size & Position
+returns to the requested docked layout; startup restores saved placement only
+when its layout settings match, with display bounds checked. Window Mode uses the
+native frame instead. These controls should not compete with Now Playing or menu
+content.
 
 ## Review and checks
 
